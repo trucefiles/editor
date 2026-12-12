@@ -10,7 +10,7 @@ Prefer the simpler option when in doubt.
 - UI texts read as if a person wrote them: short, natural, and they may say "you". Don't over-explain; users explore.
 
 ## Architecture
-- Pure-Dart packages (`core`, `folders`, `files`, `text_editing`, `images`, each type's and each sync tool's own) hold all logic and no UI; `text_editing` serves only types whose files are text. Flutter packages hold the UI: `file_page` is the contract between the file page and a type's editor, each type and sync tool has a UI package of its own, and `common_ui` holds UI parts with no app logic. `app` holds screens, view models, providers as wiring, platform code and the wiring of tools and types, and uses only the packages' public interfaces. The full package list is in `docs/development.md`.
+- Pure-Dart packages (`core`, `folders`, `files`, `text_editing`, `images`, each type's and each sync tool's own) hold the domain logic and no UI; `text_editing` serves only types whose files are text. Flutter packages hold the UI: `file_page` is the contract between the file page and a type's editor, types and sync tools add their UI in packages of their own, and `common_ui` holds UI parts with no app logic. `app` holds screens, view models, providers as wiring, platform code and the wiring of tools and types, and uses only the packages' public interfaces. The full package list is in `docs/development.md`.
 - Direction: `app` → `document_editor`, `calendar_editor`, `image_view` → `file_page` and the type packages → `text_editing` → `files` → `folders` → `core`; a package only imports the ones below it.
 - Each sync tool's conventions live in a pure-Dart package of their own under `plugins/` (`syncthing`, `local_folder`); `core` never knows one, and in the app only the sync-tool wiring imports it.
 - Each file type's whole pure side (reading, editing, writing, what cards and search show of it, how a new file looks, whether it merges) lives in a pure-Dart package of its own under `types/` (`markdown`, `plain_text`, `calendar`, `image_file`), on top of `files` (a text type also on `text_editing`); its Flutter editor beside it adds how a file of it opens; `core`, `files` and `text_editing` never know one, and the app only lists them.
@@ -42,7 +42,7 @@ Prefer the simpler option when in doubt.
 
 ## Robustness
 - Restructure, never bolt on: when something doesn't fit (a new requirement, an abstraction of our own or a library's that only allows a shortcut), change or improve the design in the same change, even if that makes it larger. No dirty fixes, workarounds or caches to hide a design problem. Name the restructure in the plan, so its size is agreed up front. Structure and design stay healthy with every change.
-- Root cause first: fix a bug at its root; a fix at a leaf says why the root can't be fixed.
+- Root cause first: fix a bug at its root; a fix where the symptom shows says why the root can't be fixed.
 - Expected failures are result values; exceptions are only for bugs.
 - Never lose user data: if a save can't land, keep the content (e.g. as a conflict copy).
 - Never silently recreate deleted files or folders. Accepted exceptions are listed in `docs/known-limitations.md`.
@@ -55,7 +55,7 @@ Prefer the simpler option when in doubt.
 - Work grows with the change, not with the data, where the data can grow (a file's text, a folder's files): handle only what changed, and say what changed, so no receiver has to find it by comparing whole values. A full pass only where the result needs the whole (a save) or its cost was agreed.
 - Compute once, when asked: derive each answer once per input, in the entity that owns the input (e.g. a parsed tree per file version), and look it up there; hold no second copy of data for convenience, ask its owner. Needless work counts even when it is fast: before computing an answer, ask who already holds it (an open editor, the listing); re-reading, re-parsing or re-encoding what is already in memory needs a reason.
 - No quadratic work (e.g. a copy or full walk per item).
-- Don't over-engineer: among clean designs, pick the one with the least code and runtime cost; never cut a corner to get there. Speed users don't notice is no requirement.
+- Don't over-engineer: among clean designs, pick the one with the least code and runtime cost; never cut a corner to get there. Speed users don't notice is no requirement, but needless work still counts.
 
 ## Quality
 - Library first, always: before writing code for a general problem (a file format, metadata, units, dates, text, encoding, math), search for a widely used, trusted, maintained library (or the framework's own, or a dependency already in use) and use it. Check this unasked, at the start of the work, and name what was checked in the plan. Own code only where none fits these rules; the code says which library was checked and why it doesn't fit.
