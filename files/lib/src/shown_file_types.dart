@@ -1,3 +1,4 @@
+import 'package:meta/meta.dart';
 import 'package:truce_core/truce_core.dart';
 
 import 'file_merge.dart';
@@ -30,8 +31,9 @@ final class ShownFileTypes<T extends ShownFileType> {
   /// [all]; a plain new file first.
   final List<NewFileChoice<T>> newFileChoices;
 
-  /// The type of a plain new file: the first choice's (e.g. for a test
-  /// that makes a file of any type).
+  /// The type of a plain new file: the first choice's, for a test that
+  /// makes a file of any type.
+  @visibleForTesting
   T get forNew => newFileChoices.first.type;
 
   final Map<FileType, T> _byId;

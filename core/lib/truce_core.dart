@@ -70,6 +70,7 @@ export 'src/changes/watched_live_changes.dart';
 export 'src/common/keyed_task_queue.dart';
 export 'src/common/moment.dart';
 export 'src/common/most_used.dart';
+export 'src/common/random_hex.dart';
 export 'src/common/result.dart';
 export 'src/common/unchanged_ends.dart';
 export 'src/compare/compare_owner.dart';

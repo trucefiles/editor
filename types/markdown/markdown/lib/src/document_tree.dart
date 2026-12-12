@@ -56,9 +56,6 @@ final class DocumentTree {
   /// none.
   PlacedBlock? placeOf(BlockId id) => _places.byId[id];
 
-  /// The block with [id]; `null` if there is none.
-  Block? blockOf(BlockId id) => placeOf(id)?.block;
-
   /// The container [block] is in; `null` for the root.
   ContainerBlock? parentOf(Block block) => placeOf(block.id)?.path.lastOrNull;
 

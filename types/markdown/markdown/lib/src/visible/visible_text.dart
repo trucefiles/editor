@@ -226,19 +226,6 @@ final class VisibleText {
       IterableZip([_starts, pieces])
           .map((pair) => (pair[0] as int, pair[1] as VisiblePiece));
 
-  /// Whether the character at [offset] shows the same as [other]'s at
-  /// [otherOffset], formatting included.
-  bool sameCharacter(int offset, VisibleText other, int otherOffset) {
-    final piece = pieces[_pieceAt(offset)];
-    final otherPiece = other.pieces[other._pieceAt(otherOffset)];
-    return switch ((piece, otherPiece)) {
-      (TextPiece(), TextPiece()) =>
-        text[offset] == other.text[otherOffset] &&
-            piece.formatting == otherPiece.formatting,
-      _ => piece.sameAs(otherPiece),
-    };
-  }
-
   /// Whether it shows as [other] does, also where its links and objects
   /// are other nodes of the same kind: e.g. a text read again.
   bool looksLike(VisibleText other) =>
