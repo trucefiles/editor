@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:truce_calendar/truce_calendar.dart';
-import 'package:truce_common_ui/truce_common_ui.dart';
 
 import 'alert_field.dart';
-import 'color_choice.dart';
+import 'item_form_frame.dart';
 import 'repeat_field.dart';
 import 'time_row.dart';
 
@@ -113,86 +112,57 @@ class _TaskFormState extends State<TaskForm> {
   }
 
   @override
-  Widget build(BuildContext context) => LeaveCheck(
+  Widget build(BuildContext context) => ItemFormFrame(
+    title: widget.title,
+    drafted: () => _drafted,
     changed: () => _drafted != _opened,
-    child: Scaffold(
-      appBar: AppBar(
-        title: Text(widget.title),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, _drafted),
-            child: const Text('Save'),
-          ),
-        ],
-      ),
-      body: PageWidth(
-        builder: (_, padding) => ListView(
-          padding: padding + const EdgeInsets.all(16),
-          children: [
-            TextField(
-              controller: _summary,
-              autofocus: widget.draft.summary.isEmpty,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Title'),
-            ),
-            // One date of a series can be moved, but not made undated.
-            if (widget.repeats || _openedDue == null)
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Due date'),
-                value: _due != null,
-                onChanged: (due) => setState(
-                  () => _due = due ? _FormDue.on(widget.today) : null,
-                ),
-              ),
-            if (_due case final due?) ...[
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('At a time'),
-                value: due.time != null,
-                onChanged: (timed) => setState(
-                  () => _due = due.withTime(
-                    timed ? const TimeOfDay(hour: 9, minute: 0) : null,
-                  ),
-                ),
-              ),
-              TimeRow(
-                label: 'Due',
-                day: due.day,
-                time: due.time,
-                onDay: (day) => setState(() => _due = due.withDay(day)),
-                onTime: (time) => setState(() => _due = due.withTime(time)),
-              ),
-              const SizedBox(height: 8),
-              if (widget.repeats)
-                RepeatField(
-                  repeat: _repeat,
-                  onRepeat: (repeat) => setState(() => _repeat = repeat),
-                ),
-              const SizedBox(height: 8),
-              AlertField(
-                alerts: _alerts,
-                at: 'When due',
-                onAlerts: (alerts) => setState(() => _alerts = alerts),
-              ),
-            ],
-            const SizedBox(height: 16),
-            ColorChoice(
-              color: _color,
-              onColor: (color) => setState(() => _color = color),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _notes,
-              minLines: 2,
-              maxLines: null,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Notes'),
-            ),
-          ],
+    summary: _summary,
+    newItem: widget.draft.summary.isEmpty,
+    rows: [
+      // One date of a series can be moved, but not made undated.
+      if (widget.repeats || _openedDue == null)
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Due date'),
+          value: _due != null,
+          onChanged: (due) =>
+              setState(() => _due = due ? _FormDue.on(widget.today) : null),
         ),
-      ),
-    ),
+      if (_due case final due?) ...[
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('At a time'),
+          value: due.time != null,
+          onChanged: (timed) => setState(
+            () => _due = due.withTime(
+              timed ? const TimeOfDay(hour: 9, minute: 0) : null,
+            ),
+          ),
+        ),
+        TimeRow(
+          label: 'Due',
+          day: due.day,
+          time: due.time,
+          onDay: (day) => setState(() => _due = due.withDay(day)),
+          onTime: (time) => setState(() => _due = due.withTime(time)),
+        ),
+        const SizedBox(height: 8),
+        if (widget.repeats)
+          RepeatField(
+            repeat: _repeat,
+            onRepeat: (repeat) => setState(() => _repeat = repeat),
+          ),
+        const SizedBox(height: 8),
+        AlertField(
+          alerts: _alerts,
+          at: 'When due',
+          onAlerts: (alerts) => setState(() => _alerts = alerts),
+        ),
+      ],
+    ],
+    color: _color,
+    onColor: (color) => setState(() => _color = color),
+    notes: _notes,
   );
 }
 

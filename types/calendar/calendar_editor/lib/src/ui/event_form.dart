@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:truce_calendar/truce_calendar.dart';
-import 'package:truce_common_ui/truce_common_ui.dart';
 
 import '../views/new_event_spot.dart';
 import 'alert_field.dart';
-import 'color_choice.dart';
+import 'item_form_frame.dart';
 import 'repeat_field.dart';
 import 'time_row.dart';
 
@@ -106,103 +105,66 @@ class _EventFormState extends State<EventForm> {
   );
 
   @override
-  Widget build(BuildContext context) {
-    final ok = _times.endsAfterStart;
-    return LeaveCheck(
-      changed: () => _drafted != _opened,
-      child: _scaffold(context, ok: ok),
-    );
-  }
-
-  Widget _scaffold(BuildContext context, {required bool ok}) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.title),
-        actions: [
-          TextButton(
-            onPressed: ok ? () => Navigator.pop(context, _drafted) : null,
-            child: const Text('Save'),
-          ),
-        ],
+  Widget build(BuildContext context) => ItemFormFrame(
+    title: widget.title,
+    drafted: () => _drafted,
+    changed: () => _drafted != _opened,
+    canSave: _times.endsAfterStart,
+    summary: _summary,
+    newItem: widget.draft.summary.isEmpty,
+    rows: [
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: const Text('All day'),
+        value: _times.allDay,
+        onChanged: (allDay) =>
+            setState(() => _times = _times.withAllDay(allDay)),
       ),
-      body: PageWidth(
-        builder: (_, padding) => ListView(
-          padding: padding + const EdgeInsets.all(16),
-          children: [
-            TextField(
-              controller: _summary,
-              autofocus: widget.draft.summary.isEmpty,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Title'),
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('All day'),
-              value: _times.allDay,
-              onChanged: (allDay) =>
-                  setState(() => _times = _times.withAllDay(allDay)),
-            ),
-            TimeRow(
-              label: 'Starts',
-              day: _times.startDay,
-              time: _times.allDay ? null : _times.startTime,
-              zone: _zoneShown(_times.startZone, _openedTimes.startZone),
-              onDay: (day) => setState(() => _times = _times.withStartDay(day)),
-              onTime: (time) =>
-                  setState(() => _times = _times.withStartTime(time)),
-              onZone: (zone) =>
-                  setState(() => _times = _times.withStartZone(zone)),
-            ),
-            TimeRow(
-              label: 'Ends',
-              day: _times.endDay,
-              time: _times.allDay ? null : _times.endTime,
-              zone: _zoneShown(_times.endZone, _openedTimes.endZone),
-              onDay: (day) => setState(() => _times = _times.copy(endDay: day)),
-              onTime: (time) =>
-                  setState(() => _times = _times.copy(endTime: time)),
-              onZone: (zone) =>
-                  setState(() => _times = _times.copy(endZone: zone)),
-            ),
-            if (!ok)
-              Text(
-                'It ends before it starts.',
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            const SizedBox(height: 8),
-            if (widget.repeats)
-              RepeatField(
-                repeat: _repeat,
-                onRepeat: (repeat) => setState(() => _repeat = repeat),
-              ),
-            const SizedBox(height: 8),
-            AlertField(
-              alerts: _alerts,
-              onAlerts: (alerts) => setState(() => _alerts = alerts),
-            ),
-            const SizedBox(height: 16),
-            ColorChoice(
-              color: _color,
-              onColor: (color) => setState(() => _color = color),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _location,
-              decoration: const InputDecoration(labelText: 'Location'),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _notes,
-              minLines: 2,
-              maxLines: null,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Notes'),
-            ),
-          ],
+      TimeRow(
+        label: 'Starts',
+        day: _times.startDay,
+        time: _times.allDay ? null : _times.startTime,
+        zone: _zoneShown(_times.startZone, _openedTimes.startZone),
+        onDay: (day) => setState(() => _times = _times.withStartDay(day)),
+        onTime: (time) => setState(() => _times = _times.withStartTime(time)),
+        onZone: (zone) => setState(() => _times = _times.withStartZone(zone)),
+      ),
+      TimeRow(
+        label: 'Ends',
+        day: _times.endDay,
+        time: _times.allDay ? null : _times.endTime,
+        zone: _zoneShown(_times.endZone, _openedTimes.endZone),
+        onDay: (day) => setState(() => _times = _times.copy(endDay: day)),
+        onTime: (time) => setState(() => _times = _times.copy(endTime: time)),
+        onZone: (zone) => setState(() => _times = _times.copy(endZone: zone)),
+      ),
+      if (!_times.endsAfterStart)
+        Text(
+          'It ends before it starts.',
+          style: TextStyle(color: Theme.of(context).colorScheme.error),
         ),
+      const SizedBox(height: 8),
+      if (widget.repeats)
+        RepeatField(
+          repeat: _repeat,
+          onRepeat: (repeat) => setState(() => _repeat = repeat),
+        ),
+      const SizedBox(height: 8),
+      AlertField(
+        alerts: _alerts,
+        onAlerts: (alerts) => setState(() => _alerts = alerts),
       ),
-    );
-  }
+    ],
+    color: _color,
+    onColor: (color) => setState(() => _color = color),
+    details: [
+      TextField(
+        controller: _location,
+        decoration: const InputDecoration(labelText: 'Location'),
+      ),
+    ],
+    notes: _notes,
+  );
 
   /// [zone] as its time's row names it, [opened] the zone it had as the
   /// form opened: `null` (no name) where it is none, or the device's as
