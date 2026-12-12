@@ -6,7 +6,7 @@ import '../../common/snack.dart';
 import '../../common/store_error_text.dart';
 import '../../files/file_actions.dart';
 import '../../files/ui/delete_failure_text.dart';
-import '../text_edit_page_controller.dart';
+import '../delete_outcome.dart';
 
 /// Tells how deleting the open file went, on its page [screen]: the page
 /// closes once the file is gone, with Undo on [appMessenger], which

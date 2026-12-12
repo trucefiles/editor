@@ -6,9 +6,10 @@ import 'package:truce_file_page/truce_file_page.dart';
 import 'package:truce_files/truce_files.dart';
 import 'package:truce_folders/truce_folders.dart';
 
+import 'delete_outcome.dart';
 import 'listed_content.dart';
 import 'page_leave.dart';
-import 'text_edit_page_controller.dart';
+import 'page_services.dart';
 
 /// The view page's model, for a file the app only shows (e.g. an
 /// image): what it shows now, where it is, moving and deleting it, its

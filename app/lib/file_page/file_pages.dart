@@ -6,6 +6,7 @@ import 'package:truce_files/truce_files.dart';
 import 'package:truce_folders/truce_folders.dart';
 import 'package:truce_text_editing/truce_text_editing.dart';
 
+import 'page_services.dart';
 import 'text_edit_page_controller.dart';
 
 /// Runs an action on the open file, created first for a new
@@ -58,45 +59,25 @@ final class FilePage {
 /// Builds the page model of each open file from the app's parts: the
 /// one place that puts a page together.
 final class FilePages {
-  /// [filesOf] and [draftsOf] give a folder's files and drafts.
-  /// [create], [move] and [delete] create, move and delete a file's
-  /// file;
-  /// [settingsOf] gives a file's settings, [editSettings] changes
-  /// them. [reachOf] tells a folder's reach now, [reachSettled] once
-  /// a running check of it is over. [fileClosed] is told as each page
-  /// closes, e.g. so what shows next can be listed again. [arrivals]:
-  /// how a file arrives as a past version is restored into it.
+  /// [services]: what every file page gets. [filesOf] and [draftsOf]
+  /// give a folder's files and drafts. [create] and [move] create and
+  /// move a file's file. [arrivals]: how a file arrives as a past version
+  /// is restored into it.
   FilePages({
+    required this.services,
     required this.create,
     required this.move,
-    required this.delete,
-    required this.settingsOf,
-    required this.editSettings,
     required this.filesOf,
     required this.draftsOf,
-    required this.reachOf,
-    required this.reachSettled,
-    required this.openEdits,
-    required this.fileClosed,
-    required this.endWait,
     required this.arrivals,
   });
 
+  final PageServices services;
   final FileCreator create;
   final FileMover move;
-  final DeleteForUndo delete;
-  final FileSettings Function(FileKey file) settingsOf;
-  final EditSettings editSettings;
   final TextFiles Function(Folder folder) filesOf;
   final FileDrafts Function(Folder folder) draftsOf;
-  final Reach Function(FolderId folder) reachOf;
-  final Future<Reach> Function(FolderId folder) reachSettled;
-  final OpenEdits openEdits;
-  final void Function() fileClosed;
   final FileArrivals arrivals;
-
-  /// How long the app's end waits at most for a page's edits.
-  final Duration endWait;
 
   /// The page of [file], of [type], as read just before; the editor runs
   /// actions on its file through [withFile].
@@ -107,7 +88,7 @@ final class FilePages {
   }) => _open(
     type,
     ExistingFile(file),
-    view: settingsOf(file.key).view,
+    view: services.settingsOf(file.key).view,
     withFile: withFile,
   );
 
@@ -151,7 +132,7 @@ final class FilePages {
         view: view,
         // Not yet kept as a conflict copy: only an unreachable folder
         // makes it read only.
-        readOnly: reachOf(file.folder.id) == Reach.unreachable,
+        readOnly: services.reachOf(file.folder.id) == Reach.unreachable,
         isNew: opened == null,
       ),
       EditorPage(
@@ -177,22 +158,22 @@ final class FilePages {
     FolderId folder() => session.file.folder.id;
     controller = TextEditPageController(
       session,
-      reach: () => reachOf(folder()),
-      reachSettled: () => reachSettled(folder()),
+      reach: () => services.reachOf(folder()),
+      reachSettled: () => services.reachSettled(folder()),
       backUp: (text) async => switch (session.read) {
         final file? => await filesOf(file.folder).backUpCurrent(file, text),
         null => const Err(StoreError.notFound),
       },
-      delete: delete,
-      settingsOf: settingsOf,
-      editSettings: editSettings,
-      endWait: endWait,
+      delete: services.delete,
+      settingsOf: services.settingsOf,
+      editSettings: services.editSettings,
+      endWait: services.endWait,
     );
     // Shows the file only to read while it can't be edited.
     controller.addListener(
       () => editor.part.showReadOnly(readOnly: controller.readOnly),
     );
-    final leaveOpenEdits = openEdits.add(
+    final leaveOpenEdits = services.openEdits.add(
       folder: folder,
       secure: session.secure,
       secureForExit: session.secureForExit,
@@ -204,7 +185,7 @@ final class FilePages {
       session,
       controller,
       leaveOpenEdits,
-      fileClosed,
+      services.fileClosed,
     );
   }
 }

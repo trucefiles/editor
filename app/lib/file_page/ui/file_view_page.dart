@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui' show AppExitResponse;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,13 +27,13 @@ import '../../settings/device_settings_controller.dart';
 import '../file_page_wiring.dart';
 import '../view_page_controller.dart';
 import '../view_pages.dart';
-import 'discard_dialog.dart';
 import 'edit_place.dart';
 import 'file_info_panel.dart';
 import 'file_place_chip.dart';
 import 'file_place_spot.dart';
 import 'page_close.dart';
 import 'page_delete.dart';
+import 'page_leaving.dart';
 import 'save_indicator.dart';
 import 'shown_state_banners.dart';
 import 'unreachable_texts.dart';
@@ -60,7 +59,8 @@ class FileViewPage extends ConsumerStatefulWidget {
   ConsumerState<FileViewPage> createState() => _FileViewPageState();
 }
 
-class _FileViewPageState extends ConsumerState<FileViewPage> {
+class _FileViewPageState extends ConsumerState<FileViewPage>
+    with PageLeaving<FileViewPage> {
   late final ViewPage _page;
   late final AppLifecycleListener _lifecycle;
   late final ProviderContainer _container;
@@ -79,7 +79,7 @@ class _FileViewPageState extends ConsumerState<FileViewPage> {
     _controller.addListener(_rebuild);
     _lifecycle = AppLifecycleListener(
       onHide: () => unawaited(_controller.keep(SecureReason.hide)),
-      onExitRequested: _onExitRequested,
+      onExitRequested: onExitRequested,
     );
   }
 
@@ -114,29 +114,20 @@ class _FileViewPageState extends ConsumerState<FileViewPage> {
     if (mounted) setState(() {});
   }
 
-  /// Leaves once a new file is kept ([ViewPageController.mayGo]).
-  Future<void> _leave() async {
-    if (await _controller.mayGo(SecureReason.close, _askToDiscard) && mounted) {
-      closeIfOnTop(context);
-    }
-  }
+  @override
+  Future<bool> mayGo(
+    SecureReason reason,
+    Future<bool> Function() askToDiscard,
+  ) => _controller.mayGo(reason, askToDiscard);
 
-  Future<AppExitResponse> _onExitRequested() async =>
-      await _controller.mayGo(SecureReason.exit, _askToDiscard)
-      ? AppExitResponse.exit
-      : AppExitResponse.cancel;
-
-  /// Whether the user drops a new file that can be kept nowhere.
-  Future<bool> _askToDiscard() async =>
-      mounted &&
-      await askToDiscard(
-        context,
-        title: "The file can't be saved",
-        message:
-            'Neither its folder nor this device could keep it. '
-            'Stay to try again or to pick another folder.',
-        discard: 'Close and lose it',
-      );
+  @override
+  DiscardTexts get discardTexts => (
+    title: "The file can't be saved",
+    message:
+        'Neither its folder nor this device could keep it. '
+        'Stay to try again or to pick another folder.',
+    discard: 'Close and lose it',
+  );
 
   /// Once the file's folder was removed: closes, unless a new file
   /// could not be written before; that one stays, so it can go
@@ -273,7 +264,7 @@ class _FileViewPageState extends ConsumerState<FileViewPage> {
     return PopScope(
       canPop: _controller.state is! WaitingNew,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) unawaited(_leave());
+        if (!didPop) unawaited(leave());
       },
       child: Builder(builder: _content),
     );

@@ -1,7 +1,6 @@
-import 'package:truce_core/truce_core.dart';
 import 'package:truce_files/truce_files.dart';
 
-import 'text_edit_page_controller.dart';
+import 'page_services.dart';
 import 'view_page_controller.dart';
 
 /// One view page's model, built by [ViewPages]: the [controller] the
@@ -31,33 +30,12 @@ final class ViewPage {
 /// Builds the model of each view page from the app's parts: the one
 /// place that puts one together.
 final class ViewPages {
-  /// [work] is what a shown file's owner works with. [reachOf] tells a
-  /// folder's reach now, [reachSettled] once a running check of it is
-  /// over. [delete] deletes a file; [settingsOf] gives a file's settings,
-  /// [editSettings] changes them. [openEdits] keeps new files as a
-  /// folder goes or the app ends, waiting at most [endWait].
-  /// [fileClosed] is told as each page closes.
-  ViewPages({
-    required this.work,
-    required this.reachOf,
-    required this.reachSettled,
-    required this.delete,
-    required this.settingsOf,
-    required this.editSettings,
-    required this.openEdits,
-    required this.endWait,
-    required this.fileClosed,
-  });
+  /// [work] is what a shown file's owner works with; [services]: what
+  /// every file page gets.
+  ViewPages({required this.work, required this.services});
 
   final ShownWork work;
-  final Reach Function(FolderId folder) reachOf;
-  final Future<Reach> Function(FolderId folder) reachSettled;
-  final DeleteForUndo delete;
-  final FileSettings Function(FileKey file) settingsOf;
-  final EditSettings editSettings;
-  final OpenEdits openEdits;
-  final Duration endWait;
-  final void Function() fileClosed;
+  final PageServices services;
 
   /// The page of [file], as listed just before.
   ViewPage open(ListedFile file) => _page(shownFileOwner(file, work));
@@ -69,18 +47,18 @@ final class ViewPages {
     final controller = ViewPageController(
       owner,
       read: work.reload,
-      reachOf: reachOf,
-      reachSettled: reachSettled,
-      delete: delete,
-      settingsOf: settingsOf,
-      editSettings: editSettings,
-      endWait: endWait,
+      reachOf: services.reachOf,
+      reachSettled: services.reachSettled,
+      delete: services.delete,
+      settingsOf: services.settingsOf,
+      editSettings: services.editSettings,
+      endWait: services.endWait,
     );
-    final leave = openEdits.add(
+    final leave = services.openEdits.add(
       folder: () => controller.folder,
       secure: (reason) => controller.keep(reason),
       secureForExit: controller.keepForExit,
     );
-    return ViewPage._(controller, leave, fileClosed);
+    return ViewPage._(controller, leave, services.fileClosed);
   }
 }

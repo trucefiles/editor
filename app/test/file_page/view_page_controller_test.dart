@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:truce_core/truce_core.dart';
-import 'package:truce_editor/file_page/text_edit_page_controller.dart';
+import 'package:truce_editor/file_page/delete_outcome.dart';
 import 'package:truce_editor/file_page/view_page_controller.dart';
 import 'package:truce_files/truce_files.dart';
 import 'package:truce_folders/truce_folders.dart';

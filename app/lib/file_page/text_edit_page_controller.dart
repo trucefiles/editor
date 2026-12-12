@@ -6,56 +6,12 @@ import 'package:truce_files/truce_files.dart';
 import 'package:truce_folders/truce_folders.dart';
 import 'package:truce_text_editing/truce_text_editing.dart';
 
+import 'delete_outcome.dart';
 import 'page_leave.dart';
+import 'page_services.dart';
 
 /// Backs up [text], the open file's text now.
 typedef BackUpText = Future<Result<void, StoreError>> Function(String text);
-
-/// Deletes a file holding [bytes], so it can be undone.
-typedef DeleteForUndo = Future<Result<UndoableDelete, DeleteFailure>> Function(
-  ListedFile file,
-  Uint8List bytes,
-);
-
-/// Changes the settings of a file on this device.
-typedef EditSettings = Future<void> Function(
-  FileKey file,
-  FileSettings Function(FileSettings settings) change,
-);
-
-/// How deleting the open file ended.
-sealed class DeleteOutcome {
-  const DeleteOutcome();
-}
-
-/// A new file, without a file yet: dropped.
-final class NewDropped extends DeleteOutcome {
-  const NewDropped();
-}
-
-/// The file was deleted; [deleted] can write it back.
-final class DeletedForUndo extends DeleteOutcome {
-  const DeletedForUndo(this.deleted);
-
-  final UndoableDelete deleted;
-}
-
-/// The file is gone already: nothing was deleted.
-final class AlreadyGone extends DeleteOutcome {
-  const AlreadyGone();
-}
-
-/// The file stopped taking edits (a bug); it is not deleted.
-final class FileStopped extends DeleteOutcome {
-  const FileStopped();
-}
-
-/// The file is still there, for [failure].
-final class DeleteRefused extends DeleteOutcome {
-  const DeleteRefused(this.failure);
-
-  final DeleteFailure failure;
-}
 
 /// Why the open file has no file to act on.
 enum NoFile {
