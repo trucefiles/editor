@@ -10,6 +10,7 @@ environment:
 
 dependencies:
   collection: ^1.19.1
+  meta: ^1.19.0
   dbus: ^0.8.0
   file_selector: ^1.1.0
   flutter:
@@ -62,6 +63,7 @@ dev_dependencies:
   truce_lints: any
   truce_test_support: any
 
+  test: any
 flutter:
   uses-material-design: true
   assets:

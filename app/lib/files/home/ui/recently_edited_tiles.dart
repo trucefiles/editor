@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:truce_core/truce_core.dart';
-import 'package:truce_files/truce_files.dart';
 
 import '../../../common/choice_tile.dart';
 import '../../../settings/device_settings_controller.dart';
+import '../home_settings.dart';
 
 /// Settings row with how many files Recently edited shows at most.
 class RecentCountTile extends ConsumerWidget {

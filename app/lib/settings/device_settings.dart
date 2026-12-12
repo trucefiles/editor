@@ -6,6 +6,7 @@ import 'package:truce_folders/truce_folders.dart';
 import 'package:truce_images/truce_images.dart';
 
 import '../alerts/alert_style.dart';
+import '../files/home/home_settings.dart';
 import '../text_zoom/text_zoom.dart';
 import '../text_zoom/text_zoom_target.dart';
 

@@ -1,6 +1,6 @@
 import 'package:test/test.dart';
 import 'package:truce_core/truce_core.dart';
-import 'package:truce_files/truce_files.dart';
+import 'package:truce_editor/files/home/home_settings.dart';
 
 void main() {
   test('reads back what it writes', () {

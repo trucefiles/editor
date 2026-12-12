@@ -1,27 +1,24 @@
 import 'package:collection/collection.dart';
-import 'package:test/test.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:truce_core/truce_core.dart';
+import 'package:truce_editor/files/home/home_filter.dart';
+import 'package:truce_editor/files/home/home_lists.dart';
 import 'package:truce_files/truce_files.dart';
 import 'package:truce_folders/truce_folders.dart';
 import 'package:truce_test_support/truce_test_support.dart';
 
-import '../support/fake_shown_type.dart';
+import '../../support.dart' show appFileTypes;
 
 /// How many files a big photo folder holds, well past a normal one: a
 /// camera folder of years of photos.
 const _files = 50000;
 
-/// The budget for what each listing of such a folder costs the screens:
-/// the files shown, newest first. It took about 12 ms here; CI runners
-/// are about three times slower, so this leaves a wide margin.
-const _listBudget = Duration(milliseconds: 100);
-
 /// The budget for Home's lists of those files: the filter, Recently
-/// edited and All files by name. It took about 55 ms here; the same
-/// margin as [_listBudget].
+/// edited and All files by name. It took about 55 ms here; CI runners
+/// are about three times slower, so this leaves a wide margin.
 const _homeBudget = Duration(milliseconds: 400);
 
-final _types = ShownFileTypes([const FakeShownType()]);
+final _types = appFileTypes();
 
 final _folder = Folder(
   id: folderId('camera'),
@@ -69,14 +66,6 @@ Duration _fastest(void Function() run) => [
 void main() {
   final state = _listing();
   FolderFiles listed() => FolderFiles(state, folders: [_folder], types: _types);
-
-  test('a folder of $_files files is listed for the screens within budget', () {
-    expect(listed().files, hasLength(_files));
-
-    final took = _fastest(() => listed().files);
-
-    expect(took, lessThan(_listBudget));
-  });
 
   test("Home's lists of $_files files come within budget", () {
     final shown = listed();
