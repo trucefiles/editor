@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:truce_images/truce_images.dart';
 
-import '../../settings/device_settings_controller.dart';
+import '../device_settings_controller.dart';
 
 /// Settings rows for pictures the user adds, to a document or as a file
 /// of their own: take out where a photo was taken (which also drops an

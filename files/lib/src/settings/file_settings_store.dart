@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:truce_core/truce_core.dart';
 
+import '../listed_file.dart';
 import 'file_settings.dart';
 import 'kept_file_settings.dart';
-import 'listed_file.dart';
 import 'view_settings.dart';
 
 /// Keeps the [KeptFileSettings] of each file in a JSON file in app storage,

@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:truce_core/truce_core.dart';
 import 'package:truce_folders/truce_folders.dart';
 
+import '../document_images/images_wiring.dart';
 import '../file_types/file_types.dart';
-import '../images/images_wiring.dart';
 import '../plugins/plugins_wiring.dart';
 import '../settings/device_settings_controller.dart';
 import '../settings/followed_setting.dart';

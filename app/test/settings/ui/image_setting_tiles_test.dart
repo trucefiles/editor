@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:truce_editor/images/ui/image_setting_tiles.dart';
 import 'package:truce_editor/settings/device_settings.dart';
 import 'package:truce_editor/settings/device_settings_controller.dart';
+import 'package:truce_editor/settings/ui/image_setting_tiles.dart';
 import 'package:truce_editor/storage/app_storage.dart';
 
 import '../../support.dart';

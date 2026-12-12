@@ -14,7 +14,7 @@ import 'package:truce_plain_text/truce_plain_text.dart' show PlainTextSupport;
 
 import '../calendar_tab/calendar_clock.dart';
 import '../common/time_texts.dart';
-import '../images/images_wiring.dart';
+import '../document_images/images_wiring.dart';
 import '../platform/platform_wiring.dart';
 import 'calendar_wiring.dart';
 import 'markdown_wiring.dart';

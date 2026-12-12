@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:truce_document_editor/truce_document_editor.dart';
 
-import '../images/images_wiring.dart';
+import '../document_images/images_wiring.dart';
 import '../platform/link_opener.dart';
 import '../platform/platform_wiring.dart';
 import '../settings/followed_setting.dart';

@@ -5,8 +5,8 @@ import 'package:truce_core/truce_core.dart';
 import 'package:truce_folders/truce_folders.dart';
 
 import '../../common/snack.dart';
+import '../../document_images/ui/remove_unused_images_tile.dart';
 import '../../files/home/ui/recently_edited_tiles.dart';
-import '../../images/ui/remove_unused_images_tile.dart';
 import '../../plugins/plugins_wiring.dart';
 import '../folder_actions.dart';
 import 'folder_color_picker.dart';

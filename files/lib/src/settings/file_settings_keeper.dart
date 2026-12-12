@@ -1,5 +1,5 @@
+import '../listed_file.dart';
 import 'file_settings.dart';
-import 'listed_file.dart';
 
 /// Where each file's settings on this device are kept: the file
 /// steps read, change and forget them as files move or go.
