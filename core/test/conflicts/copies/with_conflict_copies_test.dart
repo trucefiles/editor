@@ -8,7 +8,10 @@ void main() {
     FakeCopyNames(),
   );
 
-  bool includes(String file) => filter.includesPath(path(file));
+  bool includes(String file) {
+    final at = path(file);
+    return at.folders.every(filter.includesFolder) && filter.includesFile(at);
+  }
 
   test('includes documents and their conflict copies', () {
     expect(includes('a.md'), isTrue);

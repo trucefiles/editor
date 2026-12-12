@@ -131,10 +131,6 @@ final class Calendar {
     );
   }
 
-  /// This calendar with [unit] in place of the one with its key, or added
-  /// at the end.
-  Calendar withUnit(CalendarUnit unit) => withUnits([unit]);
-
   /// This calendar with each of [changes] in place of the unit with its
   /// key, where it was; those it doesn't have added at the end, in order.
   Calendar withUnits(Iterable<CalendarUnit> changes) =>

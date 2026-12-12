@@ -18,6 +18,7 @@ import 'package:truce_editor/app.dart';
 import 'package:truce_editor/file_page/ui/text_edit_page.dart';
 import 'package:truce_editor/files/file_settings_controller.dart';
 import 'package:truce_editor/files/file_type_selection.dart';
+import 'package:truce_editor/files/home/home_settings.dart';
 import 'package:truce_editor/folder_state/folder_state_controller.dart';
 import 'package:truce_editor/home/home_screen.dart';
 import 'package:truce_editor/platform/link_opener.dart';
@@ -25,7 +26,6 @@ import 'package:truce_editor/platform/platform_wiring.dart';
 import 'package:truce_editor/settings/device_settings.dart';
 import 'package:truce_editor/settings/device_settings_controller.dart';
 import 'package:truce_editor/storage/app_storage.dart';
-import 'package:truce_files/truce_files.dart';
 import 'package:truce_markdown/truce_markdown.dart' hide AddItem;
 import 'package:truce_plain_text/truce_plain_text.dart';
 

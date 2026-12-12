@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:truce_files/truce_files.dart';
 
 import '../../settings/device_settings_controller.dart';
+import '../home/home_settings.dart';
 import '../home_view.dart';
 
 /// App bar button that shows home's view and lets the user pick another;

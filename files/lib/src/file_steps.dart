@@ -11,10 +11,10 @@ import 'drafts/file_drafts.dart';
 import 'file_arrival.dart';
 import 'file_bytes.dart';
 import 'file_place.dart';
-import 'file_settings_keeper.dart';
 import 'files_of_folder.dart';
 import 'listed_file.dart';
 import 'move_failure.dart';
+import 'settings/file_settings_keeper.dart';
 import 'shown_file_types.dart';
 import 'undoable_delete.dart';
 

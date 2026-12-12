@@ -5,6 +5,8 @@ import 'package:truce_folders/truce_folders.dart';
 
 import '../../common/floating_button_room.dart';
 import '../../folders/ui/folder_badge.dart';
+import '../home/home_lists.dart';
+import '../home/home_settings.dart';
 import 'file_grid.dart';
 import 'file_sections.dart';
 import 'listed_file_card.dart';

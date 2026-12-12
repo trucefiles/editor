@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:truce_editor/files/home/home_settings.dart';
 import 'package:truce_editor/files/ui/all_files_view.dart';
-import 'package:truce_files/truce_files.dart';
 
 void main() {
   testWidgets('leading cards show in every order and look', (tester) async {

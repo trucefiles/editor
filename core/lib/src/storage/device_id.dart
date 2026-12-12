@@ -1,5 +1,6 @@
 import 'dart:io';
-import 'dart:math';
+
+import '../common/random_hex.dart';
 
 /// This app install's random id, made on first start and kept in [file].
 /// Names the files this device writes into synced folders.
@@ -13,7 +14,7 @@ Future<String> loadDeviceId(File file) async {
   } on FileSystemException {
     // Not made yet, or unreadable: make a new one.
   }
-  final id = _newId();
+  final id = randomHex(8);
   try {
     await file.parent.create(recursive: true);
     await file.writeAsString(id, flush: true);
@@ -26,11 +27,3 @@ Future<String> loadDeviceId(File file) async {
 final _idPattern = RegExp(r'^[0-9a-f]{16}$');
 
 bool _isValid(String id) => _idPattern.hasMatch(id);
-
-String _newId() {
-  final random = Random.secure();
-  return [
-    for (var i = 0; i < 8; i++)
-      random.nextInt(256).toRadixString(16).padLeft(2, '0'),
-  ].join();
-}

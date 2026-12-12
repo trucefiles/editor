@@ -1,6 +1,6 @@
 import 'package:meta/meta.dart';
 
-import 'view_settings.dart';
+import 'settings/view_settings.dart';
 
 /// What cards and search show of one version of a file: its title and
 /// its preview, as the file's view settings on this device say. Worked

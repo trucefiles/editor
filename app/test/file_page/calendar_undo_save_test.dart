@@ -3,9 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:truce_calendar/truce_calendar.dart';
 import 'package:truce_calendar_editor/truce_calendar_editor.dart';
-import 'package:truce_core/truce_core.dart';
 import 'package:truce_editor/file_page/file_pages.dart';
-import 'package:truce_files/truce_files.dart';
 import 'package:truce_folders/truce_folders.dart';
 import 'package:truce_text_editing/truce_text_editing.dart';
 
@@ -45,18 +43,11 @@ void main() {
       text: start,
     )).value;
     page = FilePages(
+      services: testPageServices(),
       create: fixture.createFile,
       move: fixture.moveFile,
-      delete: (_, _) async => const Err(DeleteNotDone(StoreError.notFound)),
-      settingsOf: (_) => FileSettings.defaults,
-      editSettings: (_, _) async {},
       filesOf: (folder) => fixture.files[folder.id]!,
       draftsOf: (folder) => fixture.drafts[folder.id]!,
-      reachOf: (_) => Reach.reachable,
-      reachSettled: (_) async => Reach.reachable,
-      openEdits: OpenEdits(),
-      fileClosed: () {},
-      endWait: const Duration(seconds: 1),
       arrivals: noArrivals(),
     ).open(file, type: appTextType(type), withFile: (_) async {});
   });

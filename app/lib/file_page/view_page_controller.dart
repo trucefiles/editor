@@ -6,16 +6,18 @@ import 'package:truce_file_page/truce_file_page.dart';
 import 'package:truce_files/truce_files.dart';
 import 'package:truce_folders/truce_folders.dart';
 
+import 'delete_outcome.dart';
 import 'listed_content.dart';
 import 'page_leave.dart';
-import 'text_edit_page_controller.dart';
+import 'page_services.dart';
 
 /// The view page's model, for a file the app only shows (e.g. an
 /// image): what it shows now, where it is, moving and deleting it, its
 /// mark and settings, and whether a new one is kept as the user leaves
 /// or quits. No UI. Listeners hear of every change of the file's owner,
 /// and of its folder's reach.
-final class ViewPageController extends ChangeNotifier {
+final class ViewPageController extends ChangeNotifier
+    implements LeavesOnceKept {
   /// [owner] follows the file; [read] reads a listed file as it is now.
   /// [reachOf]: a folder's reach now; [reachSettled]: once a running
   /// check of it is over. [delete] deletes the file; [settingsOf] gives a
@@ -219,6 +221,7 @@ final class ViewPageController extends ChangeNotifier {
 
   /// Whether the user may go for [reason] (leave, quit the app): once a
   /// new file is kept ([keep]), or the user drops it when [askToDiscard].
+  @override
   Future<bool> mayGo(
     SecureReason reason,
     Future<bool> Function() askToDiscard,

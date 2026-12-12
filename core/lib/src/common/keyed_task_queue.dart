@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:meta/meta.dart';
 import 'package:pool/pool.dart';
 
 /// One queue per key, e.g. per file: tasks for the same key run one at a
@@ -30,6 +31,7 @@ final class KeyedTaskQueue<K> {
   Future<void> idle() => Future.wait([..._unfinished]);
 
   /// How many keys have tasks waiting or running.
+  @visibleForTesting
   int get busyKeys => _queues.length;
 }
 

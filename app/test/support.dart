@@ -4,9 +4,10 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:truce_core/truce_core.dart';
+import 'package:truce_editor/document_images/images_wiring.dart';
+import 'package:truce_editor/file_page/page_services.dart';
 import 'package:truce_editor/file_types/file_types.dart';
 import 'package:truce_editor/folders/folders_controller.dart';
-import 'package:truce_editor/images/images_wiring.dart';
 import 'package:truce_editor/platform/platform_wiring.dart';
 import 'package:truce_editor/plugins/plugins_wiring.dart';
 import 'package:truce_file_page/truce_file_page.dart';
@@ -284,3 +285,20 @@ FileArrivals noArrivals() => FileArrivals(appFileTypes().detector);
 /// The edit that makes [after] of [before], as an editor sends it.
 TextEdit editTo(String before, String after) =>
     TextEdit(before, textChange(before, after));
+
+/// What a file page gets, for tests: every folder reachable, nothing
+/// deleted, default settings; pages kept in [openEdits], [fileClosed]
+/// told as each closes.
+PageServices testPageServices({
+  OpenEdits? openEdits,
+  void Function()? fileClosed,
+}) => PageServices(
+  delete: (_, _) async => const Err(DeleteNotDone(StoreError.notFound)),
+  settingsOf: (_) => FileSettings.defaults,
+  editSettings: (_, _) async {},
+  reachOf: (_) => Reach.reachable,
+  reachSettled: (_) async => Reach.reachable,
+  openEdits: openEdits ?? OpenEdits(),
+  endWait: const Duration(seconds: 1),
+  fileClosed: fileClosed ?? () {},
+);

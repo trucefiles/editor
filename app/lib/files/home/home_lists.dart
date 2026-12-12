@@ -1,8 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:truce_core/truce_core.dart';
+import 'package:truce_files/truce_files.dart';
 import 'package:truce_folders/truce_folders.dart';
-
-import '../listed_file.dart';
 
 /// What home's Home view shows: the [pinned] files, then the [newest]
 /// others; [hidesSome] when other files are left out, so All has more

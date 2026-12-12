@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:truce_core/truce_core.dart';
 import 'package:truce_markdown/truce_markdown.dart' show imageLinksOf;
 
@@ -17,15 +15,8 @@ abstract final class ImageNames {
 
   static final _name = RegExp(r'^img-[0-9a-f]{16}\.(jpg|png|gif|webp|bmp)$');
 
-  static final _random = Random.secure();
-
   /// A new name for an image with [extension] (without its dot).
-  static String newName(String extension) {
-    final id = [for (var i = 0; i < 8; i++) _random.nextInt(256)]
-        .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
-        .join();
-    return 'img-$id.$extension';
-  }
+  static String newName(String extension) => 'img-${randomHex(8)}.$extension';
 
   /// The name [link] ends in, if it is one of ours; `null` for any other
   /// link (one with a scheme, a query or another name).

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui' show AppExitResponse;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -30,8 +29,8 @@ import '../../text_zoom/ui/file_text_zoom.dart';
 import '../../versions/merge_outcome.dart';
 import '../file_page_wiring.dart';
 import '../file_pages.dart';
+import '../page_leave.dart';
 import '../text_edit_page_controller.dart';
-import 'discard_dialog.dart';
 import 'edit_place.dart';
 import 'edit_state_banner.dart';
 import 'file_backups.dart';
@@ -42,6 +41,7 @@ import 'history_buttons.dart';
 import 'history_end_text.dart';
 import 'page_close.dart';
 import 'page_delete.dart';
+import 'page_leaving.dart';
 import 'save_indicator.dart';
 import 'unreachable_texts.dart';
 
@@ -75,7 +75,8 @@ class TextEditPage extends ConsumerStatefulWidget {
   ConsumerState<TextEditPage> createState() => _TextEditPageState();
 }
 
-class _TextEditPageState extends ConsumerState<TextEditPage> {
+class _TextEditPageState extends ConsumerState<TextEditPage>
+    with PageLeaving<TextEditPage> {
   late final FilePage _page;
   late final StreamSubscription<void> _partChanges;
   late final AppLifecycleListener _lifecycle;
@@ -106,7 +107,7 @@ class _TextEditPageState extends ConsumerState<TextEditPage> {
       // Before the window goes, e.g. to the shutdown menu.
       onInactive: _session.draftNow,
       onHide: () => unawaited(_session.secure(SecureReason.hide)),
-      onExitRequested: _onExitRequested,
+      onExitRequested: onExitRequested,
     );
   }
 
@@ -167,32 +168,19 @@ class _TextEditPageState extends ConsumerState<TextEditPage> {
     }
   }
 
-  /// Leaves once the edits are kept (see [TextEditPageController.mayGo]).
-  /// While the folder can't be reached, they stay on this device and go
-  /// into the file at the next start.
-  Future<void> _leave() async {
-    if (await _controller.mayGo(SecureReason.close, _askToDiscard) && mounted) {
-      closeIfOnTop(context);
-    }
-  }
+  /// While the folder can't be reached, the edits stay on this device and
+  /// go into the file at the next start.
+  @override
+  LeavesOnceKept get leaving => _controller;
 
-  /// On desktop: quits once the edits are kept, or the user discards them.
-  Future<AppExitResponse> _onExitRequested() async =>
-      await _controller.mayGo(SecureReason.exit, _askToDiscard)
-      ? AppExitResponse.exit
-      : AppExitResponse.cancel;
-
-  /// Whether the user drops edits that can be kept nowhere.
-  Future<bool> _askToDiscard() async =>
-      mounted &&
-      await askToDiscard(
-        context,
-        title: "Your edits can't be saved",
-        message:
-            'Neither the file nor a copy of it could be saved. '
-            'Stay and copy your text somewhere else.',
-        discard: 'Close and lose edits',
-      );
+  @override
+  DiscardTexts get discardTexts => (
+    title: "Your edits can't be saved",
+    message:
+        'Neither the file nor a copy of it could be saved. '
+        'Stay and copy your text somewhere else.',
+    discard: 'Close and lose edits',
+  );
 
   /// Once the file's folder was removed: closes if nothing is unsaved
   /// (its edits were saved before, see `FolderListWork.secureOpen`);
@@ -360,7 +348,7 @@ class _TextEditPageState extends ConsumerState<TextEditPage> {
     return PopScope(
       canPop: _controller.canLeaveNow,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) unawaited(_leave());
+        if (!didPop) unawaited(leave());
       },
       child: _scaffold(),
     );
@@ -466,7 +454,7 @@ class _TextEditPageState extends ConsumerState<TextEditPage> {
           ),
           EditStateBanner(
             _controller,
-            onClose: _leave,
+            onClose: leave,
             folderReachable: !unreachable,
           ),
           if (placeSpot == FilePlaceSpot.aboveText)

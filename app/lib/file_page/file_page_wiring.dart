@@ -13,6 +13,7 @@ import '../folder_state/folder_state_controller.dart';
 import '../reach/folder_reach_controller.dart';
 import '../settings/device_settings_controller.dart';
 import 'file_pages.dart';
+import 'page_services.dart';
 import 'view_pages.dart';
 
 /// Builds the page model of each open file. Watches only what never
@@ -20,22 +21,12 @@ import 'view_pages.dart';
 /// read when asked.
 final filePagesProvider = Provider<FilePages>(
   (ref) => FilePages(
+    services: _services(ref),
     create: _creator(ref),
     move: _mover(ref),
-    delete: (file, bytes) => ref.read(fileActionsProvider).delete(file, bytes),
-    settingsOf: (file) =>
-        ref.read(fileSettingsProvider.notifier).settingsOf(file),
-    editSettings: (file, change) =>
-        ref.read(fileSettingsProvider.notifier).edit(file, change),
     filesOf: (folder) => TextFiles(ref.read(fileAccessProvider).of(folder)),
     draftsOf: (folder) => ref.read(draftsProvider).of(folder.id),
-    reachOf: (folder) => ref.read(folderReachProvider(folder)),
-    reachSettled: (folder) =>
-        ref.read(folderReachProvider(folder).notifier).settled(),
-    openEdits: ref.watch(openEditsProvider),
-    endWait: appEndWait,
     arrivals: ref.watch(fileArrivalsProvider),
-    fileClosed: () => _fileClosed(ref),
   ),
 );
 
@@ -49,18 +40,23 @@ final viewPagesProvider = Provider<ViewPages>(
       create: _creator(ref),
       move: _mover(ref),
     ),
-    delete: (file, bytes) => ref.read(fileActionsProvider).delete(file, bytes),
-    settingsOf: (file) =>
-        ref.read(fileSettingsProvider.notifier).settingsOf(file),
-    editSettings: (file, change) =>
-        ref.read(fileSettingsProvider.notifier).edit(file, change),
-    reachOf: (folder) => ref.read(folderReachProvider(folder)),
-    reachSettled: (folder) =>
-        ref.read(folderReachProvider(folder).notifier).settled(),
-    openEdits: ref.watch(openEditsProvider),
-    endWait: appEndWait,
-    fileClosed: () => _fileClosed(ref),
+    services: _services(ref),
   ),
+);
+
+/// What every file page gets, text or view.
+PageServices _services(Ref ref) => PageServices(
+  delete: (file, bytes) => ref.read(fileActionsProvider).delete(file, bytes),
+  settingsOf: (file) =>
+      ref.read(fileSettingsProvider.notifier).settingsOf(file),
+  editSettings: (file, change) =>
+      ref.read(fileSettingsProvider.notifier).edit(file, change),
+  reachOf: (folder) => ref.read(folderReachProvider(folder)),
+  reachSettled: (folder) =>
+      ref.read(folderReachProvider(folder).notifier).settled(),
+  openEdits: ref.watch(openEditsProvider),
+  endWait: appEndWait,
+  fileClosed: () => _fileClosed(ref),
 );
 
 /// Creates files as the files owner does.

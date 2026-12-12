@@ -17,5 +17,6 @@ export 'src/fake_sync_rules.dart';
 export 'src/machine_run.dart';
 export 'src/manual_timers.dart';
 export 'src/memory_file_store.dart';
+export 'src/speed.dart';
 export 'src/spy_file_store.dart';
 export 'src/test_helpers.dart';

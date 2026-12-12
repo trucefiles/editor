@@ -1,6 +1,7 @@
 import 'dart:collection';
 
 import 'package:collection/collection.dart';
+import 'package:meta/meta.dart';
 
 import '../alerts/alarm.dart';
 import '../model/calendar.dart';
@@ -116,7 +117,9 @@ final class CheckTask extends CalendarEdit {
 }
 
 /// [calendar] after [edit]; unchanged if the item it names is not there
-/// (or already there, for [AddItem]).
+/// (or already there, for [AddItem]). The app writes through [writeEdit];
+/// this is for tests that build a calendar.
+@visibleForTesting
 Calendar applyEdit(Calendar calendar, CalendarEdit edit) =>
     writeEdit(calendar, edit).calendar;
 

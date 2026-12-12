@@ -1,9 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
 import 'package:truce_core/truce_core.dart';
-
-import '../conflicts/folder_conflicts.dart';
-import '../listed_file.dart';
+import 'package:truce_files/truce_files.dart';
 
 /// Which files home shows: those in one of the [folders] picked and of
 /// one of the [types] picked; nothing picked in either shows them all.

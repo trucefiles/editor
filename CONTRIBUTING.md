@@ -18,8 +18,8 @@ approach before you put in the work.
   every contribution, whether written by hand or with an AI assistant.
 - Add or update tests with every change; a bug fix comes with a test that
   fails without it.
-- Run the checks from the [README](README.md#development) before you push,
-  so CI stays green.
+- Run the checks from [docs/development.md](docs/development.md)
+  before you push, so CI stays green.
 
 ## License
 

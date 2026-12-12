@@ -45,9 +45,6 @@ final class TextInline extends Inline {
 
   @override
   final String source;
-
-  /// Whether it reads as written.
-  bool get isPlain => literal == source;
 }
 
 /// A line break that shows as a space; its source is the break, the
