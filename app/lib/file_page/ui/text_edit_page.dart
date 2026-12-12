@@ -29,6 +29,7 @@ import '../../text_zoom/ui/file_text_zoom.dart';
 import '../../versions/merge_outcome.dart';
 import '../file_page_wiring.dart';
 import '../file_pages.dart';
+import '../page_leave.dart';
 import '../text_edit_page_controller.dart';
 import 'edit_place.dart';
 import 'edit_state_banner.dart';
@@ -170,10 +171,7 @@ class _TextEditPageState extends ConsumerState<TextEditPage>
   /// While the folder can't be reached, the edits stay on this device and
   /// go into the file at the next start.
   @override
-  Future<bool> mayGo(
-    SecureReason reason,
-    Future<bool> Function() askToDiscard,
-  ) => _controller.mayGo(reason, askToDiscard);
+  LeavesOnceKept get leaving => _controller;
 
   @override
   DiscardTexts get discardTexts => (

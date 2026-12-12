@@ -5,8 +5,8 @@ import 'package:truce_test_support/truce_test_support.dart';
 
 import '../support/fake_shown_type.dart';
 
-/// How many files a big photo folder holds, well past a normal one: a
-/// camera folder of years of photos.
+/// How many files a big folder holds, well past a normal one: years of
+/// notes.
 const _files = 50000;
 
 /// The budget for what each listing of such a folder costs the screens:
@@ -17,10 +17,10 @@ const _listBudget = Duration(milliseconds: 100);
 final _types = ShownFileTypes([const FakeShownType()]);
 
 final _folder = Folder(
-  id: folderId('camera'),
-  name: 'Camera',
+  id: folderId('notes'),
+  name: 'Notes',
   color: 'teal',
-  location: 'fake:camera',
+  location: 'fake:notes',
 );
 
 void main() {

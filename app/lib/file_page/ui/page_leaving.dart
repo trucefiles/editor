@@ -3,6 +3,7 @@ import 'dart:ui' show AppExitResponse;
 import 'package:flutter/widgets.dart';
 import 'package:truce_folders/truce_folders.dart';
 
+import '../page_leave.dart';
 import 'discard_dialog.dart';
 import 'page_close.dart';
 
@@ -13,23 +14,22 @@ typedef DiscardTexts = ({String title, String message, String discard});
 /// How a file page leaves and lets the app quit: once its content is
 /// kept, or the user drops what can be kept nowhere.
 mixin PageLeaving<T extends StatefulWidget> on State<T> {
-  /// Whether the user may go for [reason]: once the content is kept, or
-  /// the user drops it when [askToDiscard].
-  Future<bool> mayGo(SecureReason reason, Future<bool> Function() askToDiscard);
+  /// The page's model, which tells whether the user may go.
+  LeavesOnceKept get leaving;
 
   /// What the question to drop the content says.
   DiscardTexts get discardTexts;
 
-  /// Leaves once the content is kept (see [mayGo]).
+  /// Leaves once the content is kept (see [LeavesOnceKept.mayGo]).
   Future<void> leave() async {
-    if (await mayGo(SecureReason.close, _askToDiscard) && mounted) {
+    if (await leaving.mayGo(SecureReason.close, _askToDiscard) && mounted) {
       closeIfOnTop(context);
     }
   }
 
   /// On desktop: quits once the content is kept, or the user drops it.
   Future<AppExitResponse> onExitRequested() async =>
-      await mayGo(SecureReason.exit, _askToDiscard)
+      await leaving.mayGo(SecureReason.exit, _askToDiscard)
       ? AppExitResponse.exit
       : AppExitResponse.cancel;
 

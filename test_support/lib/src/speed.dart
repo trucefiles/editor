@@ -3,13 +3,13 @@ import 'package:truce_core/truce_core.dart';
 import 'test_helpers.dart';
 
 /// A listing of the folder [id] with [files] files across 50 subfolders,
-/// a minute apart: a camera folder of years of photos, for speed tests.
+/// a minute apart: years of notes, for speed tests.
 FolderState bigListing(FolderId id, {required int files}) {
   final start = DateTime(2020);
   final entries = [
     for (var index = 0; index < files; index++)
       FileEntry(
-        path('${index % 50}/IMG_$index.md'),
+        path('${index % 50}/note_$index.md'),
         version: FileVersion(index),
         modified: start.add(Duration(minutes: index)),
         size: 0,

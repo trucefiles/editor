@@ -43,7 +43,8 @@ enum RestoreOutcome {
 /// device, whether a folder still shows it, and backups restored into it.
 /// No UI. Listeners hear of every change of the [session], and of its
 /// folder's reach.
-final class TextEditPageController extends ChangeNotifier {
+final class TextEditPageController extends ChangeNotifier
+    implements LeavesOnceKept {
   /// [reach]: the reach of the file's folder now; [reachSettled]: once
   /// a running check of it is over. [backUp]: backs up the file's
   /// text. [delete] deletes it; [settingsOf] gives a file's settings,
@@ -159,6 +160,7 @@ final class TextEditPageController extends ChangeNotifier {
   /// Whether the user may go for [reason] (leave the file, quit the
   /// app): once the edits are kept ([keep]), or the user drops them when
   /// [askToDiscard]; then the session drops them.
+  @override
   Future<bool> mayGo(
     SecureReason reason,
     Future<bool> Function() askToDiscard,

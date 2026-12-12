@@ -25,6 +25,7 @@ import '../../reach/ui/unreachable_banner.dart';
 import '../../refresh/ui/pull_to_refresh.dart';
 import '../../settings/device_settings_controller.dart';
 import '../file_page_wiring.dart';
+import '../page_leave.dart';
 import '../view_page_controller.dart';
 import '../view_pages.dart';
 import 'edit_place.dart';
@@ -115,10 +116,7 @@ class _FileViewPageState extends ConsumerState<FileViewPage>
   }
 
   @override
-  Future<bool> mayGo(
-    SecureReason reason,
-    Future<bool> Function() askToDiscard,
-  ) => _controller.mayGo(reason, askToDiscard);
+  LeavesOnceKept get leaving => _controller;
 
   @override
   DiscardTexts get discardTexts => (

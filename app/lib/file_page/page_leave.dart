@@ -1,4 +1,12 @@
 import 'package:truce_core/truce_core.dart';
+import 'package:truce_folders/truce_folders.dart';
+
+/// A page's model that knows when the user may leave the page or quit.
+abstract interface class LeavesOnceKept {
+  /// Whether the user may go for [reason]: once the content is kept, or
+  /// the user drops it when [askToDiscard].
+  Future<bool> mayGo(SecureReason reason, Future<bool> Function() askToDiscard);
+}
 
 /// Whether the user may leave an open file or quit the app: once [keep]
 /// kept its content, or when the user drops what can be kept nowhere
