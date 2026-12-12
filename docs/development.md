@@ -2,7 +2,15 @@
 
 Truce is a Dart pub workspace. Sync tools live in `plugins/` and file
 types in `types/`, each in a folder of its own. A package only uses the
-ones below it; the coding standards are in [CLAUDE.md](../CLAUDE.md).
+ones below it:
+
+```
+app → document_editor, calendar_editor, image_view
+    → file_page and the file types → text_editing → files → folders → core
+```
+
+Each sync tool's package sits beside core and only the app's sync-tool
+wiring uses it. The coding standards are in [CLAUDE.md](../CLAUDE.md).
 
 ## Packages
 
@@ -64,6 +72,8 @@ for p in core folders files text_editing images \
     plugins/syncthing/syncthing plugins/local_folder/local_folder; do
   (cd "$p" && dart test) || break
 done
+# Alert times across a summer time change.
+(cd types/calendar/calendar && TZ=Europe/Berlin dart test test/alerts_test.dart)
 for p in common_ui types/document_editor types/calendar/calendar_editor \
     types/image/image_view plugins/syncthing/syncthing_ui \
     plugins/local_folder/local_folder_ui app; do

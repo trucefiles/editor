@@ -1,6 +1,4 @@
-import 'package:collection/collection.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:truce_core/truce_core.dart';
 import 'package:truce_editor/files/home/home_filter.dart';
 import 'package:truce_editor/files/home/home_lists.dart';
 import 'package:truce_files/truce_files.dart';
@@ -27,44 +25,8 @@ final _folder = Folder(
   location: 'fake:camera',
 );
 
-/// [_files] files across 50 subfolders, a minute apart.
-FolderState _listing() {
-  final start = DateTime(2020);
-  final entries = [
-    for (var index = 0; index < _files; index++)
-      FileEntry(
-        path('${index % 50}/IMG_$index.md'),
-        version: FileVersion(index),
-        modified: start.add(Duration(minutes: index)),
-        size: 0,
-      ),
-  ];
-  return FolderState({
-    _folder.id: Listed(
-      FolderFound(
-        files: {for (final entry in entries) entry.path: entry},
-        conflicts: const {},
-        subfolders: {for (var index = 0; index < 50; index++) path('$index')},
-        unreadable: const [],
-        marks: MarksFiles.none,
-      ),
-      listedAt: Moment.now(),
-    ),
-  });
-}
-
-/// The fastest of five runs of [run].
-Duration _fastest(void Function() run) => [
-  for (var round = 0; round < 5; round++)
-    () {
-      final watch = Stopwatch()..start();
-      run();
-      return watch.elapsed;
-    }(),
-].min;
-
 void main() {
-  final state = _listing();
+  final state = bigListing(_folder.id, files: _files);
   FolderFiles listed() => FolderFiles(state, folders: [_folder], types: _types);
 
   test("Home's lists of $_files files come within budget", () {
@@ -73,7 +35,7 @@ void main() {
     late Recent recent;
     late List<FileSection> sections;
 
-    final took = _fastest(() {
+    final took = fastestOf(() {
       final filtered = HomeFilter(folders: {_folder.id}).of(files);
       recent = recentOf(
         filtered,

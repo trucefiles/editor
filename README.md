@@ -97,16 +97,6 @@ Markdown standard and where it differs.
 
 See [docs/known-limitations.md](docs/known-limitations.md).
 
-## Contributing and security
-
-Ideas, bug reports and pull requests are welcome: see
-[CONTRIBUTING.md](CONTRIBUTING.md). Found a security issue? Please report
-it privately, as described in [SECURITY.md](SECURITY.md).
-
-## License
-
-GPL-3.0-or-later. See [LICENSE](LICENSE).
-
 ## Development
 
 Truce is a Flutter app in a Dart pub workspace: pure Dart packages for
@@ -116,3 +106,13 @@ so others can follow Syncthing.
 
 See [docs/development.md](docs/development.md) for the packages, how
 they depend on each other, and how to run the checks.
+
+## Contributing and security
+
+Ideas, bug reports and pull requests are welcome: see
+[CONTRIBUTING.md](CONTRIBUTING.md). Found a security issue? Please report
+it privately, as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+GPL-3.0-or-later. See [LICENSE](LICENSE).
