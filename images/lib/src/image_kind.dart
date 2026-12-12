@@ -16,6 +16,8 @@ enum ImageKind {
 
   /// The kind [bytes] are, by their first bytes, whatever their name
   /// says; `null` for any other (e.g. HEIC, SVG).
+  /// Own code: the `image` package's `findFormatForData` checks a JPEG by
+  /// walking all its segments, a cost a look at the first bytes avoids.
   static ImageKind? of(Uint8List bytes) {
     bool startsWith(List<int> start, [int at = 0]) =>
         bytes.length >= at + start.length &&
