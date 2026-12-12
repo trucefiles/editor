@@ -167,14 +167,14 @@ class _TextEditPageState extends ConsumerState<TextEditPage>
     }
   }
 
+  /// While the folder can't be reached, the edits stay on this device and
+  /// go into the file at the next start.
   @override
   Future<bool> mayGo(
     SecureReason reason,
     Future<bool> Function() askToDiscard,
   ) => _controller.mayGo(reason, askToDiscard);
 
-  /// While the folder can't be reached, the edits stay on this device and
-  /// go into the file at the next start.
   @override
   DiscardTexts get discardTexts => (
     title: "Your edits can't be saved",
