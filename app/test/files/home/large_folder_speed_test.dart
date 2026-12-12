@@ -12,8 +12,9 @@ import '../../support.dart' show appFileTypes;
 const _files = 50000;
 
 /// The budget for Home's lists of those files: the filter, Recently
-/// edited and All files by name. It took about 55 ms here; CI runners
-/// are about three times slower, so this leaves a wide margin.
+/// edited and All files by name. It took about 60 ms here, with the
+/// app's other tests running beside it; CI runners are about three times
+/// slower, so this leaves a wide margin.
 const _homeBudget = Duration(milliseconds: 400);
 
 final _types = appFileTypes();

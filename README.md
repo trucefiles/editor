@@ -50,7 +50,7 @@
 - **Find things fast**: pin what matters, color files, filter by folder
   or type, search across everything, and see a file's details in File
   info.
-- **Undo, redo and go back**: backups of each file are kept for 7 days,
+- **Undo, redo and go back**: backups of each file are kept for up to 7 days,
   to compare and restore, and a deleted file can come back.
 - **On Android and Linux** (Flatpak). Windows, macOS and iOS may
   follow.

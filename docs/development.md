@@ -70,20 +70,22 @@ for p in core folders files text_editing images \
     types/plain_text/plain_text types/calendar/calendar \
     types/calendar/calendar_alerts types/image/image_file \
     plugins/syncthing/syncthing plugins/local_folder/local_folder; do
-  (cd "$p" && dart test) || break
+  (cd "$p" && dart test) || { echo "Failed: $p"; break; }
 done
 # Alert times across a summer time change.
 (cd types/calendar/calendar && TZ=Europe/Berlin dart test test/alerts_test.dart)
 for p in common_ui types/document_editor types/calendar/calendar_editor \
     types/image/image_view plugins/syncthing/syncthing_ui \
     plugins/local_folder/local_folder_ui app; do
-  (cd "$p" && flutter test) || break
+  (cd "$p" && flutter test) || { echo "Failed: $p"; break; }
 done
 ```
 
 The app's UI tests run on Linux, each file on its own (CI joins them
-into one file, so the app is built once):
+into one file, so the app is built once). The tray test needs a session
+bus, hence `dbus-run-session`:
 
 ```sh
-cd app && xvfb-run flutter test integration_test -d linux
+cd app && dbus-run-session -- xvfb-run --auto-servernum \
+    flutter test integration_test -d linux
 ```
