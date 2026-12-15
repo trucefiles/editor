@@ -35,3 +35,17 @@ runs:
       run: |
         flutter build apk --release
         echo "path=$PWD/build/app/outputs/flutter-apk/app-release.apk" >> "$GITHUB_OUTPUT"
+
+    # Calendar alerts name their icon only from Dart, so resource shrinking
+    # can drop it unseen (res/raw/keep.xml keeps it); without it no alert
+    # shows on Android.
+    - name: Check the APK keeps the alert icon
+      shell: bash
+      env:
+        APK: ${{ steps.apk.outputs.path }}
+      run: |
+        aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort --version-sort | tail -n 1)
+        if ! "$aapt2" dump resources "$APK" | grep -q 'drawable/ic_alert'; then
+          echo "::error::The APK lost the alert icon (drawable/ic_alert)."
+          exit 1
+        fi

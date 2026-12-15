@@ -1,0 +1,50 @@
+name: Android tests
+
+# Runs the Android tests (app/integration_test/android) on an Android
+# emulator, started by hand ("Run workflow"); never on its own, as an
+# emulator run takes a while.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-tests:
+    name: Android tests (emulator)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-flutter
+      - name: Get packages from the lock file
+        run: flutter pub get --enforce-lockfile
+      # The emulator needs hardware acceleration, which the runner has but
+      # doesn't open to its user.
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run the tests on an emulator
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          working-directory: app
+          # Installed and allowed to notify first: the tests reinstall the
+          # app over it, which keeps the permission.
+          script: |
+            flutter build apk --debug
+            adb install -r build/app/outputs/flutter-apk/app-debug.apk
+            adb shell pm grant io.github.trucefiles.editor android.permission.POST_NOTIFICATIONS
+            flutter test integration_test/android -d emulator-5554

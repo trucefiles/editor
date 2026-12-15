@@ -3,12 +3,17 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:truce_calendar/truce_calendar.dart';
+import 'package:truce_editor/alerts/alert_check_job.dart';
 import 'package:truce_editor/alerts/alert_check_wiring.dart';
+import 'package:truce_editor/alerts/alert_style.dart';
 import 'package:truce_editor/alerts/alerts_wiring.dart';
 import 'package:truce_editor/calendar_tab/calendar_tab_controller.dart';
 import 'package:truce_editor/files/files_wiring.dart';
 import 'package:truce_editor/folder_state/folder_state_controller.dart';
 import 'package:truce_editor/folders/folders_controller.dart';
+import 'package:truce_editor/platform/platform_wiring.dart';
+import 'package:truce_editor/settings/device_settings.dart';
+import 'package:truce_editor/settings/device_settings_controller.dart';
 import 'package:truce_editor/storage/app_storage.dart';
 import 'package:truce_files/truce_files.dart';
 
@@ -27,6 +32,17 @@ String _calendarWithAlert(String name) {
       'BEGIN:VEVENT\nUID:$name\nSUMMARY:$name\nDTSTART:$at\n'
       'DURATION:PT1H\nBEGIN:VALARM\nACTION:DISPLAY\nTRIGGER:-PT15M\n'
       'END:VALARM\nEND:VEVENT\nEND:VCALENDAR\n';
+}
+
+/// A background job that only keeps whether it is scheduled.
+final class _Job implements AlertCheckJob {
+  var scheduled = false;
+
+  @override
+  Future<void> schedule() async => scheduled = true;
+
+  @override
+  Future<void> cancel() async => scheduled = false;
 }
 
 void main() {
@@ -125,5 +141,66 @@ void main() {
 
     await eventually(() => planner.state.planned.length == 2);
     expect(ringer.ringing, hasLength(2));
+  });
+
+  group('alerts off', () {
+    late _Job job;
+
+    setUp(() => job = _Job());
+
+    /// The app's wiring with alerts in [style] at its start.
+    Future<ProviderContainer> app(AlertStyle style) async {
+      final container = ProviderContainer(
+        overrides: [
+          appStorageProvider.overrideWithValue(storage),
+          deviceIdProvider.overrideWithValue('0123456789abcdef'),
+          loadedDeviceSettingsProvider.overrideWithValue(
+            DeviceSettings.standard.copyWith(alertStyle: style),
+          ),
+          alertCheckJobProvider.overrideWithValue(job),
+          ...quietAlerts(ringer),
+        ],
+      );
+      addTearDown(container.dispose);
+      await saveFolders(container, [folderAt(dir)]);
+      await container.read(foldersProvider.future);
+      await container.read(folderContentsProvider.future);
+      container.read(alertsProvider);
+      return container;
+    }
+
+    Future<void> pick(ProviderContainer app, AlertStyle style) => app
+        .read(deviceSettingsProvider.notifier)
+        .change((settings) => settings.copyWith(alertStyle: style));
+
+    test('takes back every planned alert and stops the background check; '
+        'on again, the alerts ring and none counts as missed', () async {
+      final container = await app(AlertStyle.notification);
+      final planner = container.read(alertPlannerProvider);
+      await eventually(() => ringer.ringing.length == 2);
+      expect(job.scheduled, isTrue);
+
+      await pick(container, AlertStyle.off);
+      await eventually(
+        () => ringer.ringing.isEmpty && planner.state.planned.isEmpty,
+      );
+      expect(job.scheduled, isFalse);
+
+      await pick(container, AlertStyle.notification);
+      await eventually(() => ringer.ringing.length == 2);
+      expect(job.scheduled, isTrue);
+      expect(ringer.missed, isEmpty);
+    });
+
+    test('off from the start plans nothing and runs no background '
+        'check', () async {
+      final container = await app(AlertStyle.off);
+      await container.read(calendarTabProvider.future);
+      await pumpEventQueue();
+
+      expect(container.read(alertPlannerProvider).state.planned, isEmpty);
+      expect(ringer.ringing, isEmpty);
+      expect(job.scheduled, isFalse);
+    });
   });
 }

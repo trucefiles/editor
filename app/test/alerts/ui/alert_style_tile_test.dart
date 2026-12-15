@@ -55,7 +55,7 @@ void main() {
   Future<void> show(
     WidgetTester tester,
     AlertPermissions permissions, {
-    bool chooses = true,
+    List<AlertStyle> styles = AlertStyle.values,
   }) => tester.runAsync(
     () => tester.pumpWidget(
       ProviderScope(
@@ -64,7 +64,7 @@ void main() {
           loadedDeviceSettingsProvider.overrideWithValue(
             DeviceSettings.standard,
           ),
-          choosesAlertStyleProvider.overrideWithValue(chooses),
+          alertStylesProvider.overrideWithValue(styles),
           alertPermissionsProvider.overrideWithValue(permissions),
         ],
         child: const MaterialApp(home: Scaffold(body: AlertStyleTile())),
@@ -78,7 +78,7 @@ void main() {
     await show(tester, permissions);
     expect(find.text('Notification'), findsOneWidget);
 
-    await tester.tap(find.text('Calendar alerts ring as'));
+    await tester.tap(find.text('Calendar alerts'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Alarm'));
     await settle(tester, until: () => permissions.fullScreenAsks > 0);
@@ -104,8 +104,26 @@ void main() {
     expect(find.text('Alerts are silent'), findsNothing);
   });
 
-  testWidgets('nothing where alerts ring only one way', (tester) async {
-    await show(tester, _Permissions(notify: true), chooses: false);
-    expect(find.text('Calendar alerts ring as'), findsNothing);
+  testWidgets('without alarms, the choice is a notification or off; '
+      'off alerts need no notifications', (tester) async {
+    await show(
+      tester,
+      _Permissions(notify: false),
+      styles: const [AlertStyle.notification, AlertStyle.off],
+    );
+    await settle(
+      tester,
+      until: () => find.text('Alerts are silent').evaluate().isNotEmpty,
+    );
+
+    await tester.tap(find.text('Calendar alerts'));
+    await tester.pumpAndSettle();
+    expect(find.text('Alarm'), findsNothing);
+    expect(find.textContaining('full screen'), findsNothing);
+    await tester.tap(find.text('Off'));
+    await settle(tester, until: () => style(tester) == AlertStyle.off);
+
+    expect(find.text('Off'), findsOneWidget);
+    expect(find.text('Alerts are silent'), findsNothing);
   });
 }
