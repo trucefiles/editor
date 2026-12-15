@@ -36,18 +36,36 @@ jobs:
             | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Run the tests on an emulator
-        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          disable-animations: true
-          working-directory: app
-          # Installed and allowed to notify first: the tests reinstall the
-          # app over it, which keeps the permission.
-          script: |
-            flutter build apk --debug
-            adb install -r build/app/outputs/flutter-apk/app-debug.apk
-            adb shell pm grant io.github.trucefiles.editor android.permission.POST_NOTIFICATIONS
-            flutter test integration_test/android -d emulator-5554
+      # Started with the runner's own Android SDK, so no third-party action
+      # is needed.
+      - name: Start an emulator
+        env:
+          IMAGE: system-images;android-35;google_apis;x86_64
+        run: |
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$tools/sdkmanager" --licenses > /dev/null
+          "$tools/sdkmanager" --install emulator platform-tools "$IMAGE" > /dev/null
+          echo no | "$tools/avdmanager" create avd --name test --package "$IMAGE" --force
+          nohup "$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-audio \
+            -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
+          adb="$ANDROID_HOME/platform-tools/adb"
+          "$adb" wait-for-device
+          booted() { [ "$("$adb" shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; }
+          for _ in $(seq 120); do booted && break; sleep 5; done
+          booted
+          for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
+            "$adb" shell settings put global "$scale" 0
+          done
+      # Installed and allowed to notify first: the tests reinstall the app
+      # over it, which keeps the permission.
+      - name: Run the tests on the emulator
+        working-directory: app
+        run: |
+          adb="$ANDROID_HOME/platform-tools/adb"
+          flutter build apk --debug
+          "$adb" install -r build/app/outputs/flutter-apk/app-debug.apk
+          "$adb" shell pm grant io.github.trucefiles.editor android.permission.POST_NOTIFICATIONS
+          flutter test integration_test/android -d emulator-5554
+      - name: Show the emulator's log
+        if: failure()
+        run: tail -n 200 emulator.log
