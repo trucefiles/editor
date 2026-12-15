@@ -5,6 +5,9 @@ name: Android tests
 # emulator run takes a while.
 on:
   workflow_dispatch:
+  # TEMPORARY: first trial run on this branch; removed before review.
+  push:
+    branches: [claude/project-thread-wzrgy9]
 
 permissions:
   contents: read
