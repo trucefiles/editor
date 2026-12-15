@@ -21,6 +21,10 @@ jobs:
     name: Android tests (emulator)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    env:
+      # One place for the emulator's device, which the SDK's tools would
+      # otherwise each look for in their own.
+      ANDROID_AVD_HOME: ${{ github.workspace }}/avd
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -46,13 +50,13 @@ jobs:
           yes | "$tools/sdkmanager" --licenses > /dev/null
           "$tools/sdkmanager" --install emulator platform-tools "$IMAGE" > /dev/null
           echo no | "$tools/avdmanager" create avd --name test --package "$IMAGE" --force
+          "$ANDROID_HOME/emulator/emulator" -accel-check
           nohup "$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-audio \
             -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
           adb="$ANDROID_HOME/platform-tools/adb"
-          "$adb" wait-for-device
-          booted() { [ "$("$adb" shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; }
+          booted() { [ "$("$adb" shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ]; }
           for _ in $(seq 120); do booted && break; sleep 5; done
-          booted
+          booted || { tail -n 100 emulator.log; exit 1; }
           for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
             "$adb" shell settings put global "$scale" 0
           done
@@ -68,4 +72,4 @@ jobs:
           flutter test integration_test/android -d emulator-5554
       - name: Show the emulator's log
         if: failure()
-        run: tail -n 200 emulator.log
+        run: tail -n 200 emulator.log || true
