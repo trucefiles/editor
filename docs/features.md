@@ -168,7 +168,7 @@ set **Calendar alerts** to **Off** in Settings.
 <img src="screenshots/calendar/calendar_event_zones_touch.png" width="300" alt="The event form of a flight: start and end each with its own time zone">
 <img src="screenshots/calendar/calendar_event_links_touch.png" width="300" alt="An event's sheet: its place and the links in its notes underlined, to open with a tap">
 <img src="screenshots/calendar/calendar_alarm_touch.png" width="300" alt="An alert ringing as an alarm on a phone: its title and time, with Dismiss, Snooze 10 min and Open">
-<img src="screenshots/calendar/calendar_alert_settings_desktop.png" width="600" alt="Settings on Linux: Start at login, as alerts ring only while the app runs">
+<img src="screenshots/calendar/calendar_alert_settings_desktop.png" width="600" alt="Settings on Linux: Start at login, as alerts ring only while the app runs, and calendar alerts on or off">
 <img src="screenshots/calendar/calendar_alert_style_touch.png" width="300" alt="Settings on a phone: calendar alerts ring as a notification or an alarm, or are off">
 
 ## Home, All and search

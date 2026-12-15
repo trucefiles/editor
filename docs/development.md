@@ -89,3 +89,11 @@ bus, hence `dbus-run-session`:
 cd app && dbus-run-session -- xvfb-run --auto-servernum \
     flutter test integration_test -d linux
 ```
+
+The Android tests (`app/integration_test/android`) need an Android
+device or emulator; elsewhere they do nothing. CI runs them only when
+started by hand, in the Android tests workflow:
+
+```sh
+cd app && flutter test integration_test/android -d <device>
+```

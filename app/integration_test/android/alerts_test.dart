@@ -1,5 +1,5 @@
-// Runs on an Android device or emulator only, by the Android tests
-// workflow; the Linux UI tests leave this folder out.
+import 'dart:io';
+
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -23,8 +23,11 @@ PlannedAlert _alert(String title, DateTime at) => PlannedAlert(
   end: at.add(const Duration(hours: 1)),
 );
 
+/// Runs on an Android device or emulator only (the Android tests
+/// workflow); elsewhere every test is skipped.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  if (!Platform.isAndroid) return;
 
   late AlertNotifications notifications;
   FlutterLocalNotificationsPlugin plugin() => notifications.plugin;
