@@ -21,10 +21,6 @@ jobs:
     name: Android tests (emulator)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    env:
-      # One place for the emulator's device, which the SDK's tools would
-      # otherwise each look for in their own.
-      ANDROID_AVD_HOME: ${{ github.workspace }}/avd
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -50,6 +46,10 @@ jobs:
           yes | "$tools/sdkmanager" --licenses > /dev/null
           "$tools/sdkmanager" --install emulator platform-tools "$IMAGE" > /dev/null
           echo no | "$tools/avdmanager" create avd --name test --package "$IMAGE" --force
+          # The SDK's tools don't agree where devices live: point the
+          # emulator to where avdmanager put it.
+          ANDROID_AVD_HOME=$(dirname "$(find "$HOME" -name test.ini -print -quit)")
+          export ANDROID_AVD_HOME
           "$ANDROID_HOME/emulator/emulator" -accel-check
           nohup "$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-audio \
             -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
