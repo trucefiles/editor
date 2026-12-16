@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:logging/logging.dart';
 import 'package:truce_calendar/truce_calendar.dart' show ItemKind;
 import 'package:truce_calendar_alerts/truce_calendar_alerts.dart';
@@ -42,6 +43,9 @@ void main() {
     style: () => style,
     now: DateTime.now,
   );
+
+  // As the app does at its start, for the alerts' time texts.
+  setUpAll(initializeDateFormatting);
 
   setUp(() async {
     notifications = AlertNotifications();
