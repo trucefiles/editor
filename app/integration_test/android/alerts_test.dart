@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -30,7 +31,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   if (!Platform.isAndroid) return;
   // Why the system refused an alert shows in the test's output.
-  Logger.root.onRecord.listen(print);
+  Logger.root.onRecord.listen((record) => debugPrint('$record'));
 
   late AlertNotifications notifications;
   FlutterLocalNotificationsPlugin plugin() => notifications.plugin;
