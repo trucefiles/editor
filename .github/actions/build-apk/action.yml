@@ -45,7 +45,8 @@ runs:
         APK: ${{ steps.apk.outputs.path }}
       run: |
         aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort --version-sort | tail -n 1)
-        if ! "$aapt2" dump resources "$APK" | grep -q 'drawable/ic_alert'; then
+        # Whole dump first: grep -q could end the pipe early and fail it.
+        if ! "$aapt2" dump resources "$APK" | grep 'drawable/ic_alert' > /dev/null; then
           echo "::error::The APK lost the alert icon (drawable/ic_alert)."
           exit 1
         fi
