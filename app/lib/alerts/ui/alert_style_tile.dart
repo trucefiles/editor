@@ -11,34 +11,37 @@ final _mayNotifyProvider = FutureProvider.autoDispose<bool>(
   (ref) => ref.watch(alertPermissionsProvider).mayNotify(),
 );
 
-/// Settings rows with how calendar alerts ring on this device, and a line
-/// to let them show while notifications are off; nothing where alerts
-/// ring only one way.
+/// Settings rows with how calendar alerts ring on this device, or that
+/// they are off, and a line to let them show while notifications are
+/// off.
 class AlertStyleTile extends ConsumerWidget {
   const AlertStyleTile({super.key});
 
   static String _label(AlertStyle style) => switch (style) {
     AlertStyle.notification => 'Notification',
     AlertStyle.alarm => 'Alarm',
+    AlertStyle.off => 'Off',
   };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(choosesAlertStyleProvider)) return const SizedBox.shrink();
     final style = ref.watch(
       deviceSettingsProvider.select((s) => s.requireValue.alertStyle),
     );
+    final styles = ref.watch(alertStylesProvider);
     final permissions = ref.watch(alertPermissionsProvider);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         ChoiceTile(
-          title: 'Calendar alerts ring as',
+          title: 'Calendar alerts',
           subtitle: _label(style),
-          choices: AlertStyle.values,
+          choices: styles,
           labelOf: _label,
           current: style,
-          note: 'An alarm rings full screen until you stop it.',
+          note: styles.contains(AlertStyle.alarm)
+              ? 'An alarm rings full screen until you stop it.'
+              : null,
           onChosen: (style) async {
             await ref
                 .read(deviceSettingsProvider.notifier)
@@ -48,7 +51,7 @@ class AlertStyleTile extends ConsumerWidget {
             }
           },
         ),
-        if (ref.watch(_mayNotifyProvider).value == false)
+        if (style.rings && ref.watch(_mayNotifyProvider).value == false)
           ListTile(
             title: const Text('Alerts are silent'),
             subtitle: const Text(

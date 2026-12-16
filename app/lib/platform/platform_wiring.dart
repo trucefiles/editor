@@ -6,7 +6,9 @@ import 'package:truce_core/truce_core.dart';
 import 'package:truce_images/truce_images.dart' show ImagePicking, ImageSource;
 
 import '../alerts/alarm_controls.dart';
+import '../alerts/alert_check_job.dart';
 import '../alerts/alert_permissions.dart';
+import '../alerts/alert_style.dart';
 import '../alerts/alert_tap.dart';
 import '../alerts/planner_role.dart';
 import '../app_end/app_end_source.dart';
@@ -175,18 +177,22 @@ final alarmControlsProvider = Provider<AlarmControls?>(
       : null,
 );
 
-/// Whether alerts can ring as a notification or as an alarm here.
-final choosesAlertStyleProvider = Provider<bool>((ref) => Platform.isAndroid);
+/// The ways alerts may ring here, or be off: an alarm only on Android.
+final alertStylesProvider = Provider<List<AlertStyle>>(
+  (ref) => Platform.isAndroid
+      ? AlertStyle.values
+      : const [AlertStyle.notification, AlertStyle.off],
+);
 
 /// Starting in the tray at login; `null` where the app has no tray.
 final loginStartProvider = Provider<LoginStart?>(
   (ref) => Platform.isLinux ? BackgroundPortal() : null,
 );
 
-/// Schedules the background check of alerts, where the system runs one
-/// with the app closed; `null` elsewhere.
-final alertCheckScheduleProvider = Provider<Future<void> Function()?>(
-  (ref) => Platform.isAndroid ? scheduleAlertCheck : null,
+/// The background check of alerts, where the system runs one with the
+/// app closed; `null` elsewhere.
+final alertCheckJobProvider = Provider<AlertCheckJob?>(
+  (ref) => Platform.isAndroid ? AndroidAlertCheckJob() : null,
 );
 
 /// How pictures are picked here: by the file chooser (so a picture keeps

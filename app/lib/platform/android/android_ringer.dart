@@ -15,7 +15,9 @@ import '../ring_failures.dart';
 /// ring with the app closed and after a restart (the plugin schedules
 /// them again then; ones that came while the phone was off show at once).
 /// Each rings in the device's [AlertStyle], as set when it was handed.
-/// One the system refuses is skipped ([orSkip]).
+/// One the system refuses is skipped ([orSkip]). While alerts are off it
+/// takes none (only an alert handed as the user turned them off): each
+/// comes back as not taken.
 final class AndroidRinger implements Ringer {
   AndroidRinger(
     this._notifications,
@@ -43,23 +45,26 @@ final class AndroidRinger implements Ringer {
     final shown = switch (_style()) {
       AlertStyle.notification => AlertShown.notification,
       AlertStyle.alarm => AlertShown.alarm,
+      AlertStyle.off => null,
     };
-    final exact = await mayRingExactly(_notifications.plugin);
+    final exact = shown != null && await mayRingExactly(_notifications.plugin);
     final refused = <int>{};
     for (final change in changes) {
       switch (change) {
         case Ring(:final number, :final alert):
-          final taken = await orSkip(
-            'hand alert $number to the system',
-            () => scheduleAlert(
-              _notifications.plugin,
-              AlertTap(alert, number: number, shown: shown),
-              at: alert.at,
-              now: _now(),
-              texts: _texts(),
-              exact: exact,
-            ),
-          );
+          final taken =
+              shown != null &&
+              await orSkip(
+                'hand alert $number to the system',
+                () => scheduleAlert(
+                  _notifications.plugin,
+                  AlertTap(alert, number: number, shown: shown),
+                  at: alert.at,
+                  now: _now(),
+                  texts: _texts(),
+                  exact: exact,
+                ),
+              );
           if (!taken) refused.add(number);
         case Silence(:final number):
           await orSkip(

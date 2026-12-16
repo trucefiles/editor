@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Calendar alerts name their icon only from Dart, which the release
+     build's resource shrinking can't see. Without it no alert shows. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_alert" />

@@ -12,6 +12,7 @@ import '../platform/app_activity.dart';
 import '../platform/platform_wiring.dart';
 import '../settings/device_settings_controller.dart';
 import '../storage/app_storage.dart';
+import 'alert_style.dart';
 import 'app_alerts.dart';
 import 'ring_state_store.dart';
 
@@ -31,11 +32,11 @@ final alertPlannerProvider = Provider<AlertPlanner>((ref) {
 });
 
 /// The app's alerts, from its start on, fed the calendars shown in the
-/// Calendar tab and the alert style; they stop as the app's engine
-/// detaches (Android may end it with the process still running, and the
-/// background check mustn't wait). The app's end keeps their stop before
-/// quitting (`appEndProvider`). Also schedules the background check where
-/// there is one.
+/// Calendar tab ([_alertCalendarsOf]) and the alert style; they stop as
+/// the app's engine detaches (Android may end it with the process still
+/// running, and the background check mustn't wait). The app's end keeps
+/// their stop before quitting (`appEndProvider`). Also runs the
+/// background check where there is one, while alerts are on.
 final alertsProvider = Provider<AppAlerts>((ref) {
   final alerts = AppAlerts(
     planner: ref.watch(alertPlannerProvider),
@@ -44,22 +45,39 @@ final alertsProvider = Provider<AppAlerts>((ref) {
     listFolders: () =>
         unawaited(ref.read(folderContentsProvider.notifier).refresh()),
   );
-  ref.listen(calendarTabProvider, (_, tab) {
-    if (tab.value case final tab?) alerts.show(shownOf(tab));
-  }, fireImmediately: true);
-  ref.listen(
-    deviceSettingsProvider.select((s) => s.value?.alertStyle),
-    (_, _) => alerts.handAgain(),
+  final alertStyle = deviceSettingsProvider.select(
+    (s) => s.requireValue.alertStyle,
   );
+  void showCalendars() {
+    final tab = ref.read(calendarTabProvider).value;
+    if (_alertCalendarsOf(ref.read(alertStyle), tab) case final shown?) {
+      alerts.show(shown);
+    }
+  }
+
+  final job = ref.read(alertCheckJobProvider);
+  void runJob({required bool on}) {
+    if (job != null) unawaited(on ? job.schedule() : job.cancel());
+  }
+
+  ref
+    ..listen(calendarTabProvider, (_, _) => showCalendars())
+    ..listen(alertStyle, (before, style) {
+      // Between two ways of ringing, the alerts planned ring the new way;
+      // turned on or off, the calendars planned from change, and the
+      // background check runs or stops.
+      if (before?.rings == style.rings) return alerts.handAgain();
+      showCalendars();
+      runJob(on: style.rings);
+    });
+  showCalendars();
+  runJob(on: ref.read(alertStyle).rings);
   final detach = AppLifecycleListener(onDetach: () => unawaited(alerts.stop()));
   ref.onDispose(() {
     detach.dispose();
     alerts.dispose();
   });
   unawaited(alerts.start());
-  if (ref.read(alertCheckScheduleProvider) case final schedule?) {
-    unawaited(schedule());
-  }
   return alerts;
 });
 
@@ -75,6 +93,16 @@ ShownCalendars shownOf(TabCalendars tab) => (
   },
   sees: tab.sees,
 );
+
+/// The calendars the alerts plan from, with alerts in [style]: those
+/// shown in the Calendar [tab], or none while alerts are off (so every
+/// alert planned is taken back); `null` until the tab is read.
+ShownCalendars? _alertCalendarsOf(AlertStyle style, TabCalendars? tab) =>
+    switch ((style.rings, tab)) {
+      (false, _) => (calendars: const {}, sees: (_) => true),
+      (true, final tab?) => shownOf(tab),
+      (true, null) => null,
+    };
 
 /// Asks the user once a run to let alerts show, the first time a shown
 /// calendar has an alert to ring while they may not.
