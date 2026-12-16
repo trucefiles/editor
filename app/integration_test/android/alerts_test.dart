@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:logging/logging.dart';
 import 'package:truce_calendar/truce_calendar.dart' show ItemKind;
 import 'package:truce_calendar_alerts/truce_calendar_alerts.dart';
 import 'package:truce_core/truce_core.dart';
@@ -28,6 +29,8 @@ PlannedAlert _alert(String title, DateTime at) => PlannedAlert(
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   if (!Platform.isAndroid) return;
+  // Why the system refused an alert shows in the test's output.
+  Logger.root.onRecord.listen(print);
 
   late AlertNotifications notifications;
   FlutterLocalNotificationsPlugin plugin() => notifications.plugin;
