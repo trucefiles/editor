@@ -11,6 +11,7 @@ import '../files/file_settings_controller.dart';
 import '../folder_state/folder_state_wiring.dart';
 import '../folders/folders_controller.dart';
 import '../platform/platform_wiring.dart';
+import '../settings/device_settings_controller.dart';
 import 'alert_check.dart';
 import 'alerts_wiring.dart';
 
@@ -33,8 +34,11 @@ AlertCheck alertCheckOf(ProviderContainer container) => AlertCheck(
 );
 
 /// The calendars shown in the Calendar tab, as one listing of every
-/// folder finds them now.
+/// folder finds them now; none while alerts are off, as in the app.
 Future<ShownFiles> _shownFiles(ProviderContainer container) async {
+  if (!container.read(loadedDeviceSettingsProvider).alertStyle.rings) {
+    return (files: const <ListedFile>[], sees: (_) => true);
+  }
   final folders = await container.read(foldersProvider.future);
   final owner = container.read(folderStateOwnerProvider)
     ..send(FoldersChanged({for (final folder in folders) folder.id}));

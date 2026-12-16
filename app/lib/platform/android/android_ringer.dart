@@ -15,8 +15,9 @@ import '../ring_failures.dart';
 /// ring with the app closed and after a restart (the plugin schedules
 /// them again then; ones that came while the phone was off show at once).
 /// Each rings in the device's [AlertStyle], as set when it was handed.
-/// One the system refuses is skipped ([orSkip]); while alerts are off,
-/// none is taken.
+/// One the system refuses is skipped ([orSkip]). While alerts are off it
+/// takes none (only an alert handed as the user turned them off): each
+/// comes back as not taken.
 final class AndroidRinger implements Ringer {
   AndroidRinger(
     this._notifications,
@@ -46,7 +47,7 @@ final class AndroidRinger implements Ringer {
       AlertStyle.alarm => AlertShown.alarm,
       AlertStyle.off => null,
     };
-    final exact = await mayRingExactly(_notifications.plugin);
+    final exact = shown != null && await mayRingExactly(_notifications.plugin);
     final refused = <int>{};
     for (final change in changes) {
       switch (change) {

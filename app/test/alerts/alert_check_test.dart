@@ -67,12 +67,16 @@ void main() {
         .writeCreatingFolders(_calendarWithAlert('Home'));
   });
 
-  /// A fresh app wiring on the same storage, as each run of the job has.
-  ProviderContainer wiring() {
+  /// A fresh app wiring on the same storage, as each run of the job has,
+  /// with alerts in [style].
+  ProviderContainer wiring({AlertStyle style = AlertStyle.notification}) {
     final container = ProviderContainer(
       overrides: [
         appStorageProvider.overrideWithValue(storage),
         deviceIdProvider.overrideWithValue('0123456789abcdef'),
+        loadedDeviceSettingsProvider.overrideWithValue(
+          DeviceSettings.standard.copyWith(alertStyle: style),
+        ),
         ...quietAlerts(ringer),
         calendarReadsProvider.overrideWith(
           (ref) => FileReads(
@@ -129,6 +133,22 @@ void main() {
     await alertCheckOf(wiring()).run();
     expect(reads, hasLength(2));
     expect(ringer.ringing, hasLength(2));
+  });
+
+  test('while alerts are off, a run reads nothing and takes back what was '
+      'planned', () async {
+    final app = wiring();
+    await saveFolders(app, [folderAt(dir)]);
+    app.dispose();
+    await alertCheckOf(wiring()).run();
+    expect(ringer.ringing, hasLength(2));
+    reads.clear();
+
+    await alertCheckOf(wiring(style: AlertStyle.off)).run();
+
+    expect(ringer.ringing, isEmpty);
+    expect(ringer.missed, isEmpty);
+    expect(reads, isEmpty);
   });
 
   test('the app plans the shown calendars as the tab reads them', () async {

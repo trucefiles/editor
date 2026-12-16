@@ -27,7 +27,7 @@ PlannedAlert _alert(String title, DateTime at) => PlannedAlert(
 );
 
 /// Runs on an Android device or emulator only (the Android tests
-/// workflow); elsewhere every test is skipped.
+/// workflow); elsewhere it registers no tests.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   if (!Platform.isAndroid) return;

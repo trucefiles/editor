@@ -32,7 +32,7 @@ final alertPlannerProvider = Provider<AlertPlanner>((ref) {
 });
 
 /// The app's alerts, from its start on, fed the calendars shown in the
-/// Calendar tab ([alertCalendarsOf]) and the alert style; they stop as
+/// Calendar tab ([_alertCalendarsOf]) and the alert style; they stop as
 /// the app's engine detaches (Android may end it with the process still
 /// running, and the background check mustn't wait). The app's end keeps
 /// their stop before quitting (`appEndProvider`). Also runs the
@@ -45,35 +45,31 @@ final alertsProvider = Provider<AppAlerts>((ref) {
     listFolders: () =>
         unawaited(ref.read(folderContentsProvider.notifier).refresh()),
   );
-  final style = deviceSettingsProvider.select((s) => s.value?.alertStyle);
+  final alertStyle = deviceSettingsProvider.select((s) => s.value?.alertStyle);
   void showCalendars() {
     final tab = ref.read(calendarTabProvider).value;
-    if (alertCalendarsOf(ref.read(style), tab) case final shown?) {
+    if (_alertCalendarsOf(ref.read(alertStyle), tab) case final shown?) {
       alerts.show(shown);
     }
   }
 
+  final job = ref.read(alertCheckJobProvider);
+  void runJob({required bool on}) {
+    if (job != null) unawaited(on ? job.schedule() : job.cancel());
+  }
+
   ref
     ..listen(calendarTabProvider, (_, _) => showCalendars())
-    ..listen(style, (before, style) {
+    ..listen(alertStyle, (before, style) {
       // Between two ways of ringing, the alerts planned ring the new way;
-      // turned on or off, the calendars planned from change.
-      if (_isOn(before) == _isOn(style)) {
-        alerts.handAgain();
-      } else {
-        showCalendars();
-      }
+      // turned on or off, the calendars planned from change, and the
+      // background check runs or stops.
+      if (_isOn(before) == _isOn(style)) return alerts.handAgain();
+      showCalendars();
+      runJob(on: _isOn(style));
     });
   showCalendars();
-  if (ref.read(alertCheckJobProvider) case final job?) {
-    ref.listen(
-      deviceSettingsProvider.select((s) => _isOn(s.value?.alertStyle)),
-      (_, on) {
-        unawaited(on ? job.schedule() : job.cancel());
-      },
-      fireImmediately: true,
-    );
-  }
+  runJob(on: _isOn(ref.read(alertStyle)));
   final detach = AppLifecycleListener(onDetach: () => unawaited(alerts.stop()));
   ref.onDispose(() {
     detach.dispose();
@@ -102,7 +98,7 @@ bool _isOn(AlertStyle? style) => style?.rings ?? true;
 /// The calendars the alerts plan from, with alerts in [style]: those
 /// shown in the Calendar [tab], or none while alerts are off (so every
 /// alert planned is taken back); `null` until the tab is read.
-ShownCalendars? alertCalendarsOf(AlertStyle? style, TabCalendars? tab) =>
+ShownCalendars? _alertCalendarsOf(AlertStyle? style, TabCalendars? tab) =>
     switch ((_isOn(style), tab)) {
       (false, _) => (calendars: const {}, sees: (_) => true),
       (true, final tab?) => shownOf(tab),
